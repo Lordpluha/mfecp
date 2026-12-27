@@ -1,6 +1,6 @@
 name: '[release] Cut Release PR'
 
-# Turns the pending changesets into a version bump and opens the release pull request.
+# Turns the pending changesets on develop into a version bump and opens a pull request into master.
 # Merging that pull request starts release_publish.yml.
 on:
   workflow_dispatch:
@@ -28,21 +28,29 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      BASE: main
+      TARGET: master
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: main
+          ref: develop
+          fetch-depth: 0
 
       - name: Refuse to cut while a release PR is open
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open=$(gh pr list --base "$BASE" --state open --json headRefName,url \
+          open=$(gh pr list --base "$TARGET" --state open --json headRefName,url \
             --jq '.[] | select(.headRefName | startswith("release/")) | .url')
           if [ -n "$open" ]; then
             echo "::error::A release pull request is already open: $open"
+            exit 1
+          fi
+
+      - name: Require the previous release on develop
+        run: |
+          if ! git merge-base --is-ancestor "origin/$TARGET" HEAD; then
+            echo "::error::develop does not contain $TARGET. Merge the back-merge pull request first."
             exit 1
           fi
 
@@ -114,7 +122,7 @@ jobs:
             echo
             cat "$RUNNER_TEMP/notes.md"
           } > "$RUNNER_TEMP/body.md"
-          url=$(gh pr create --base "$BASE" --head "$branch" --title "chore(release): v$VERSION" \
+          url=$(gh pr create --base "$TARGET" --head "$branch" --title "chore(release): v$VERSION" \
             --body-file "$RUNNER_TEMP/body.md")
           echo "::notice::Opened $url"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"

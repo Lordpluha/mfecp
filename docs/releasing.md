@@ -6,11 +6,15 @@ The registry requires the scope to match the owner, hence `@lordpluha/mfecp-*`. 
 
 ## Release
 
+Work is merged into `develop`. `master` holds only released code.
+
 1. With each change to a package, run `pnpm changeset` and commit the generated file.
 2. Run the **[release] Cut Release PR** workflow. It applies the changesets, runs all checks and opens
-   `chore(release): vX.Y.Z`. With `dry_run` it only prints the result.
-3. Merge that pull request. **[release] Publish** publishes the packages, then creates the tag and the
-   GitHub Release.
+   `chore(release): vX.Y.Z` into `master`. With `dry_run` it only prints the result.
+3. Merge it. **[release] Publish** publishes the packages, then creates the tag and the GitHub Release.
+4. Merge the back-merge pull request into `develop`. The next cut is refused until you do.
+
+Merge the pull requests of steps 3 and 4 with a merge commit, not a squash.
 
 All packages share one version, which is also the version in the root `package.json`. If publishing fails,
 re-run the workflow: published versions are skipped, and the tag is created last.

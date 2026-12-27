@@ -1,9 +1,9 @@
 name: '[release] Publish'
 
-# A push to main is a release when the root version has no tag yet.
+# A push to master is a release when the root version has no tag yet.
 on:
   push:
-    branches: [main]
+    branches: [master]
 
 concurrency:
   group: release-publish
@@ -71,3 +71,23 @@ jobs:
             -f object="$GITHUB_SHA" -f type=commit --jq .sha)
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$sha" --silent
           gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag --latest
+
+  back-merge:
+    needs: [resolve, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Open the back-merge pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.resolve.outputs.version }}
+        run: |
+          branch="backmerge/$TAG"
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$GITHUB_SHA" --silent
+          gh pr create --base develop --head "$branch" \
+            --title "chore(release): back-merge $TAG into develop" \
+            --body "Brings the version bump and the consumed changesets of $TAG back to develop. Use a merge commit, not a squash: the next cut checks that develop contains master."
