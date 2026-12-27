@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiMfecpNameRouteImport } from './routes/api.mfecp.$name'
-import { Route as ApiStockSkuRouteImport } from './routes/api.stock.$sku'
+import { Route as ApiReviewsProductRouteImport } from './routes/api.reviews.$product'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +23,40 @@ const ApiMfecpNameRoute = ApiMfecpNameRouteImport.update({
   path: '/api/mfecp/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStockSkuRoute = ApiStockSkuRouteImport.update({
-  id: '/api/stock/$sku',
-  path: '/api/stock/$sku',
+const ApiReviewsProductRoute = ApiReviewsProductRouteImport.update({
+  id: '/api/reviews/$product',
+  path: '/api/reviews/$product',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/mfecp/$name': typeof ApiMfecpNameRoute
-  '/api/stock/$sku': typeof ApiStockSkuRoute
+  '/api/reviews/$product': typeof ApiReviewsProductRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/mfecp/$name': typeof ApiMfecpNameRoute
-  '/api/stock/$sku': typeof ApiStockSkuRoute
+  '/api/reviews/$product': typeof ApiReviewsProductRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/mfecp/$name': typeof ApiMfecpNameRoute
-  '/api/stock/$sku': typeof ApiStockSkuRoute
+  '/api/reviews/$product': typeof ApiReviewsProductRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/mfecp/$name' | '/api/stock/$sku'
+  fullPaths: '/' | '/api/mfecp/$name' | '/api/reviews/$product'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/mfecp/$name' | '/api/stock/$sku'
-  id: '__root__' | '/' | '/api/mfecp/$name' | '/api/stock/$sku'
+  to: '/' | '/api/mfecp/$name' | '/api/reviews/$product'
+  id: '__root__' | '/' | '/api/mfecp/$name' | '/api/reviews/$product'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiMfecpNameRoute: typeof ApiMfecpNameRoute
-  ApiStockSkuRoute: typeof ApiStockSkuRoute
+  ApiReviewsProductRoute: typeof ApiReviewsProductRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +75,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMfecpNameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/stock/$sku': {
-      id: '/api/stock/$sku'
-      path: '/api/stock/$sku'
-      fullPath: '/api/stock/$sku'
-      preLoaderRoute: typeof ApiStockSkuRouteImport
+    '/api/reviews/$product': {
+      id: '/api/reviews/$product'
+      path: '/api/reviews/$product'
+      fullPath: '/api/reviews/$product'
+      preLoaderRoute: typeof ApiReviewsProductRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +88,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiMfecpNameRoute: ApiMfecpNameRoute,
-  ApiStockSkuRoute: ApiStockSkuRoute,
+  ApiReviewsProductRoute: ApiReviewsProductRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

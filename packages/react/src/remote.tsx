@@ -3,6 +3,7 @@ import {
   type ContractProps,
   createHandlers,
   type EventNames,
+  HYDRATES,
   PROTOCOL_VERSION,
   type RemoteComponent,
 } from '@lordpluha/mfecp-core'
@@ -26,7 +27,7 @@ export function exposeReact<C extends Contract>(
   const eventNames = Object.keys(events) as Array<keyof C['events'] & string>
   return {
     protocol: PROTOCOL_VERSION,
-    meta: { name, events: eventNames, hydrates: true },
+    meta: { name, events: eventNames, hydrates: HYDRATES },
     async mount(target, { props, emit, onError, signal, hydrateId }) {
       const handlers = createHandlers(eventNames, emit)
       const committed = Promise.withResolvers<void>()

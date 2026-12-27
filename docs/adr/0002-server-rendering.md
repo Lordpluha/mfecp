@@ -34,4 +34,4 @@ should be able to send a remote's content in the first response, whatever framew
 
 ## Evidence
 
-`examples/ssr`: five hosts with four remotes each, with JavaScript off and on, in production and development.
+`examples/ssr`: five hosts with five remotes each, with JavaScript off and on, in production and development.

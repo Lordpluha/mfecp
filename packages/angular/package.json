@@ -32,7 +32,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "ngc -p tsconfig.json",
+    "build": "rm -rf dist && ngc -p tsconfig.json",
     "typecheck": "ngc -p tsconfig.json --noEmit"
   },
   "dependencies": {

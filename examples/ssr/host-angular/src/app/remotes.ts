@@ -1,6 +1,14 @@
 import type { ReviewCardContract } from '@poc/contract'
 
-const PORTS: Record<string, number> = { react: 4201, vue: 4211, svelte: 4221, angular: 4231 }
+const PORTS: Record<string, number> = {
+  react: 4201,
+  vue: 4211,
+  svelte: 4221,
+  angular: 4231,
+  tanstack: 4241,
+  // Nothing listens there, to show what an outage does to the page.
+  offline: 4299,
+}
 
 export const REMOTES = Object.keys(PORTS)
 

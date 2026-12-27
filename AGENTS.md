@@ -18,7 +18,7 @@ Node 24 and pnpm (version in `package.json`). Run from the root.
 | `pnpm test:install` | Installs the packed packages with npm, pnpm, Yarn and Bun |
 | `pnpm run verify` | All of the above, as CI does |
 
-One suite: `pnpm --filter @poc/e2e-ssr e2e -g "nuxt renders vue"`. Suites share ports 41xx to 43xx, so run
+One suite: `pnpm --filter @poc/e2e-ssr e2e -g "nuxt renders vue"`. Suites share ports 42xx and 43xx, so run
 one at a time. If a port is taken, find out whose server it is; never kill a process you did not start.
 
 ## Layout
@@ -26,8 +26,8 @@ one at a time. If a port is taken, find out whose server it is; never kill a pro
 - `packages/core`: contract types, manifest loader, mount session, render endpoint. No framework, no dependencies.
 - `packages/{react,vue,svelte,angular}`: adapters. `/host` consumes, `/remote` exposes, `/server` renders.
 - `packages/vite`: build and dev server plugin for remotes.
-- `examples/frameworks`: every framework in every other one. `examples/ssr`: five SSR hosts.
-  `examples/next-tanstack-start`: a TanStack Start remote in Next.js.
+- `examples/frameworks`: every framework in every other one. `examples/ssr`: five SSR hosts, and
+  a TanStack Start remote.
 - `spec/draft-0.md`, `docs/adr/`, `docs/guides/`.
 
 ## Rules

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ProductCard } from '../mfecp/ProductCard'
+import { ReviewCard } from '../mfecp/ReviewCard'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -7,8 +7,8 @@ export const Route = createFileRoute('/')({ component: Home })
 function Home() {
   return (
     <main>
-      <h1>Catalog, running standalone</h1>
-      <ProductCard sku="A1" title="Turntable" price={{ amount: 249, currency: 'EUR' }} />
+      <h1>Reviews, running standalone</h1>
+      <ReviewCard product="Turntable" />
     </main>
   )
 }

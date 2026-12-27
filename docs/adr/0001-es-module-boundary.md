@@ -33,5 +33,5 @@ is a `RemoteComponent`: `protocol`, `meta` and `mount(target, context)`. The hos
 
 ## Evidence
 
-`examples/next-tanstack-start`, and `examples/frameworks` with all 16 pairs of React, Vue, Svelte and Angular.
+`examples/frameworks` with all 16 pairs of React, Vue, Svelte and Angular, and `examples/ssr`.
 A comparison with custom elements plus generated wrappers is still missing.

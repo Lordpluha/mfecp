@@ -135,7 +135,8 @@ async function check(name, registry, packages) {
   }
   for (const [file, content] of Object.entries({ ...PROJECT, 'package.json': JSON.stringify(manifest), ...files(registry) }))
     await writeFile(join(cwd, file), content)
-  const env = { ...process.env, COREPACK_ENABLE_STRICT: '0', CI: '' }
+  // setup-node's .npmrc refers to the token, and Yarn 1 refuses to start without it.
+  const env = { ...process.env, COREPACK_ENABLE_STRICT: '0', CI: '', NODE_AUTH_TOKEN: 'unused' }
   await run(command[0], command.slice(1), { cwd, env, maxBuffer: 1e8 })
   await run(node[0], [...node.slice(1), 'check.js'], { cwd, env, maxBuffer: 1e8 })
 }

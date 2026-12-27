@@ -161,5 +161,5 @@ If the framework runs on Vite, also add `mfecpDev(options)` to its main config f
 Exposed modules are built without the framework's plugin, so its router, server functions and other magic
 are not available in them.
 
-Tested with TanStack Start: [`examples/next-tanstack-start`](../../examples/next-tanstack-start).
+Tested with TanStack Start: [`remote-tanstack`](../../examples/ssr/remote-tanstack).
 The same recipe for the other three as *remotes* has not been tested. As hosts, all of them are.

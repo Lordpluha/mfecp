@@ -77,7 +77,7 @@ With the Vite plugin, use the ready-made `handler` from `virtual:mfecp-server`.
 | `virtual:mfecp-server` | `handler`, also as default |
 
 The plugin sets `server.origin`, `server.cors` and `optimizeDeps.entries` in development, and
-`experimental.renderBuiltUrl` in builds. Your own values are kept.
+`experimental.renderBuiltUrl`, `output.codeSplitting` and the constant `__MFECP_HYDRATE__` in builds. Your own values are kept.
 
 ## Error codes
 

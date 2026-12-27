@@ -32,7 +32,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "rm -rf dist && tsc",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

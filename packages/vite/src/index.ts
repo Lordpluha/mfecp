@@ -78,9 +78,11 @@ function mfecpShared(options: MfecpOptions, publicBase?: string): Plugin {
     config(user, { command }) {
       if (command === 'build' && options.server && !options.origin)
         throw new Error('mfecp: `server` needs `origin`, the public origin of this remote, such as https://reviews.example.com')
-      if (command !== 'build' || !options.origin || user.experimental?.renderBuiltUrl) return
+      const define = { __MFECP_HYDRATE__: JSON.stringify(Boolean(options.server)) }
+      if (command !== 'build' || !options.origin || user.experimental?.renderBuiltUrl) return { define }
       const base = user.base ?? '/'
       return {
+        define,
         experimental: {
           renderBuiltUrl: (file, { ssr }) => (ssr ? joinUrl(options.origin!, base, file) : undefined),
         },
@@ -127,6 +129,17 @@ export function publicUrl(path) {
     },
   }
 }
+
+/**
+ * Gives the framework a file of its own. Its hash then survives a release of the components, so returning
+ * visitors download only what has changed. Other packages stay where the bundler puts them: one that only
+ * a lazy component uses must not load up front.
+ */
+const FRAMEWORK = /[\\/]node_modules[\\/](?:react|react-dom|scheduler|vue|@vue|svelte|@angular|rxjs|tslib)[\\/]/
+const splitFramework = (output: Rolldown.OutputOptions | Rolldown.OutputOptions[] | undefined) =>
+  Array.isArray(output) || output?.codeSplitting !== undefined || output?.manualChunks || output?.advancedChunks
+    ? undefined
+    : { codeSplitting: { groups: [{ name: 'framework', test: FRAMEWORK }] } }
 
 /** Lists the exposed entry chunks of a finished bundle, with URLs relative to the manifest. */
 function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOptions, manifestFile: string) {
@@ -192,6 +205,7 @@ export function mfecp(options: MfecpOptions): Plugin[] {
               input: { ...pages, ...options.exposes },
               // Without this the bundler may drop the entry's default export.
               preserveEntrySignatures: 'strict',
+              output: splitFramework(config.build?.rolldownOptions?.output),
             },
           },
           // With `base: '/'`, images and lazy chunks used from JS would resolve against the host's origin.
@@ -219,7 +233,7 @@ export function mfecpBuild(options: MfecpOptions): Plugin[] {
   const build: Plugin = {
     name: 'mfecp:build',
     apply: 'build',
-    config: () => ({
+    config: (config) => ({
       // Relative URLs keep the output independent of where it is deployed.
       base: './',
       publicDir: false,
@@ -228,7 +242,7 @@ export function mfecpBuild(options: MfecpOptions): Plugin[] {
         rolldownOptions: {
           input: options.exposes,
           preserveEntrySignatures: 'strict',
-          output: { format: 'es' },
+          output: { format: 'es', ...splitFramework(config.build?.rolldownOptions?.output) },
         },
       },
     }),

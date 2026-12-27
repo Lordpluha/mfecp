@@ -2,6 +2,7 @@ import {
   type Contract,
   createHandlers,
   type EventNames,
+  HYDRATES,
   PROTOCOL_VERSION,
   type RemoteComponent,
 } from '@lordpluha/mfecp-core'
@@ -29,11 +30,11 @@ export function exposeVue<C extends Contract>(
   const eventNames = Object.keys(events) as Array<keyof C['events'] & string>
   return {
     protocol: PROTOCOL_VERSION,
-    meta: { name, events: eventNames, hydrates: true },
+    meta: { name, events: eventNames, hydrates: HYDRATES },
     mount(target, { props, emit, onError, hydrateId }) {
       const current = shallowRef<C['props']>(props)
       const handlers = createHandlers(eventNames, emit)
-      const create = hydrateId ? createSSRApp : createApp
+      const create = HYDRATES && hydrateId ? createSSRApp : createApp
       const app = create({ name: `Mfecp${name}`, render: () => h(component, { ...current.value, ...handlers }) })
       // Several Vue apps share the page, so `useId` needs a prefix of its own.
       app.config.idPrefix = hydrateId ?? `mfecp-${Math.random().toString(36).slice(2)}`

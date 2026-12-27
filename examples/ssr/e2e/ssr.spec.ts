@@ -1,7 +1,9 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { expect, type Page, test } from '@playwright/test'
 
 const dev = process.env.POC_MODE === 'dev'
-const REMOTES = { react: 4201, vue: 4211, svelte: 4221, angular: 4231 }
+const REMOTES = { react: 4201, vue: 4211, svelte: 4221, angular: 4231, tanstack: 4241 }
 const HOSTS = { next: 4300, tanstack: 4310, sveltekit: 4320, nuxt: 4330, angular: 4340 }
 
 const button = (page: Page, name: string) => page.getByRole('button', { name })
@@ -67,3 +69,46 @@ for (const [host, port] of Object.entries(HOSTS))
       expect(problems).toEqual([])
     })
   }
+
+for (const [host, port] of Object.entries(HOSTS))
+  test(`${host} stays up when the remote is down`, async ({ page }) => {
+    const response = await page.goto(`http://localhost:${port}/?remote=offline`)
+    expect(response?.status()).toBe(200)
+    expect(await response?.text()).toContain('Loading reviews…')
+    await expect(page.getByRole('alert').filter({ hasText: 'MANIFEST_UNAVAILABLE' })).toBeVisible()
+  })
+
+test('a remote uses its own backend from the host page', async ({ page }) => {
+  await page.goto(`http://localhost:${HOSTS.next}/?remote=tanstack`)
+  await expect(page.getByTestId('count')).toHaveText('7 reviews')
+  await button(page, 'Next product').click()
+  await expect(page.getByTestId('count')).toHaveText('3 reviews')
+})
+
+test('client navigation unmounts the remote and mounts it again', async ({ page }) => {
+  const problems = watch(page)
+  await page.goto(`http://localhost:${HOSTS.next}/?remote=tanstack`)
+  await expect(page.getByTestId('count')).toHaveText('7 reviews')
+  await page.getByRole('link', { name: 'About' }).click()
+  await expect(page.getByRole('heading', { name: 'About' })).toBeVisible()
+  await expect(page.locator('[data-testid=card]:visible')).toHaveCount(0)
+  await page.goBack()
+  await expect(page.locator('[data-testid=count]:visible')).toHaveText('7 reviews')
+  expect(problems).toEqual([])
+})
+
+test('an edit in the TanStack Start remote reaches Next.js and keeps state', async ({ page }) => {
+  test.skip(!dev, 'development only')
+  const file = fileURLToPath(new URL('../remote-tanstack/src/mfecp/ReviewCard.tsx', import.meta.url))
+  const source = await readFile(file, 'utf8')
+  await page.goto(`http://localhost:${HOSTS.next}/?remote=tanstack`)
+  await expect(page.getByTestId('count')).toHaveText('7 reviews')
+  await button(page, '4 stars').click()
+  try {
+    await writeFile(file, source.replace('Show details', 'More'))
+    await expect(button(page, 'More')).toBeVisible()
+    await expect(button(page, '4 stars')).toHaveAttribute('aria-pressed', 'true')
+  } finally {
+    await writeFile(file, source)
+  }
+})

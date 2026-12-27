@@ -39,8 +39,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - suite: '@poc/e2e'
-            examples: next-tanstack-start
           - suite: '@poc/e2e-frameworks'
             examples: frameworks
           - suite: '@poc/e2e-ssr'
@@ -52,6 +50,6 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm build:packages
       - run: pnpm --filter "./examples/${{ matrix.examples }}/*" run build
-      - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @poc/e2e-ssr exec playwright install --with-deps chromium
       - run: pnpm --filter "${{ matrix.suite }}" run e2e
       - run: pnpm --filter "${{ matrix.suite }}" run e2e:dev

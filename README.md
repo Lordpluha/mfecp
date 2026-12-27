@@ -31,7 +31,8 @@ Each cell is covered by browser tests, in production and development mode.
 | Angular 22 | yes | yes | yes, replaced in the browser after loading |
 
 Every host was tested with every remote, 16 pairs. For server rendering, Next.js, TanStack Start,
-SvelteKit, Nuxt and Angular SSR were each tested with all four remotes.
+SvelteKit, Nuxt and Angular SSR were each tested with all four remotes,
+and with a fifth one built with TanStack Start.
 
 ## Start here
 
@@ -43,6 +44,7 @@ SvelteKit, Nuxt and Angular SSR were each tested with all four remotes.
 | Render remotes on the server | [Server rendering](docs/guides/ssr.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
+| Keep downloads small | [Size](docs/guides/size.md) |
 | Look up an option or an error code | [API reference](docs/reference.md) |
 | Understand or implement the protocol | [Protocol draft](spec/draft-0.md), [decisions](docs/adr), [prior art](docs/research/prior-art.md) |
 | Work on this repository | [Contributing](CONTRIBUTING.md), [releasing](docs/releasing.md) |
@@ -61,11 +63,11 @@ SvelteKit, Nuxt and Angular SSR were each tested with all four remotes.
 ## Limits to know first
 
 - **It is not a sandbox.** A remote runs with all rights of the page. Load only remotes you trust.
-- **Each remote brings its framework.** Two React remotes load React twice. Nothing is shared yet.
+- **Each remote brings its framework.** Two React remotes load React twice, see [Size](docs/guides/size.md).
 - **No children, slots or context across the boundary.** Only props and events.
 - **Props are not validated at runtime.** The types are a promise between teams.
 - **Styles are not isolated** beyond what CSS Modules or scoped styles do.
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). Copyright 2026 Vladyslav Tesliuk.
