@@ -69,6 +69,8 @@ describe('Vue host', () => {
     const html = (attrs: object) => renderToString(createSSRApp({ render: () => h(Remote, attrs, slots) }))
     expect(await html({})).toMatch(/<i>loading<\/i>.*<div [^>]*data-mfecp="Card" hidden><\/div>/)
     const ssr = { id: 'a', entry: 'e', markup: '<b>x</b>', props: {} }
-    expect(await html({ ssr })).toMatch(/^(<!--.*?-->)*<div [^>]*data-mfecp="Card"><b>x<\/b><\/div>/)
+    const rendered = await html({ ssr })
+    expect(rendered).toMatch(/<div [^>]*data-mfecp="Card"><b>x<\/b><\/div>/)
+    expect(rendered).not.toContain('loading')
   })
 })
