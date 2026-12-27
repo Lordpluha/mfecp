@@ -1,6 +1,6 @@
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
 import { type Manifest, PROTOCOL_VERSION } from '@lordpluha/mfecp-core'
-import type { Plugin } from 'vite'
+import type { Plugin, Rolldown, UserConfig } from 'vite'
 
 export interface MfecpOptions {
   /** Remote name, used in the manifest and in error messages. */
@@ -18,10 +18,75 @@ const PREAMBLE = `${VIRTUAL}react-refresh`
 const createManifest = ({ name, version }: MfecpOptions, components: Manifest['components']) =>
   JSON.stringify({ protocol: PROTOCOL_VERSION, name, version, components } satisfies Manifest, null, 2)
 
+/** Lists the exposed entry chunks of a finished bundle, with URLs relative to the manifest. */
+function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOptions, manifestFile: string) {
+  const toUrl = (file: string) => {
+    const path = posix.relative(posix.dirname(manifestFile), file)
+    return path.startsWith('.') ? path : `./${path}`
+  }
+  const components: Manifest['components'] = {}
+  for (const chunk of Object.values(bundle)) {
+    if (chunk.type !== 'chunk' || !chunk.isEntry || !Object.hasOwn(exposes, chunk.name)) continue
+    // The entry's own CSS and that of the chunks it imports statically.
+    const css = new Set<string>()
+    const seen = new Set<string>()
+    const visit = (fileName: string) => {
+      const item = bundle[fileName]
+      if (seen.has(fileName) || item?.type !== 'chunk') return
+      seen.add(fileName)
+      item.imports.forEach(visit)
+      for (const file of item.viteMetadata?.importedCss ?? []) css.add(file)
+    }
+    visit(chunk.fileName)
+    components[chunk.name] = { entry: toUrl(chunk.fileName), css: [...css].map(toUrl) }
+  }
+  return components
+}
+
 /**
- * Builds the exposed components as browser ES modules plus a manifest.
- * Use it in a Vite config of its own: the exposed modules must not go through a framework's
- * (TanStack Start's) client build, which only produces entries for its own router.
+ * For a plain Vite app: serves the exposed components in development and adds them to the app's own
+ * build, next to `index.html`. The manifest is at `/mfecp/manifest.json` in both cases.
+ */
+export function mfecp(options: MfecpOptions): Plugin[] {
+  const manifestFile = `${DEV_BASE.slice(1)}${MANIFEST}`
+  return [
+    mfecpDev(options),
+    {
+      name: 'mfecp:app-build',
+      apply: 'build',
+      config(config: UserConfig) {
+        const root = resolve(config.root ?? '.')
+        const input = config.build?.rolldownOptions?.input ?? config.build?.rollupOptions?.input
+        if (Array.isArray(input)) throw new Error('mfecp: use an object for build.rolldownOptions.input, not an array')
+        const pages = typeof input === 'object' ? input : { index: input ?? resolve(root, 'index.html') }
+        const clash = Object.keys(options.exposes).find((name) => Object.hasOwn(pages, name))
+        if (clash) throw new Error(`mfecp: "${clash}" is both an exposed component and a build input`)
+        return {
+          build: {
+            rolldownOptions: {
+              input: { ...pages, ...options.exposes },
+              // Without this the bundler may drop the entry's default export.
+              preserveEntrySignatures: 'strict',
+            },
+          },
+          // With `base: '/'`, images and lazy chunks used from JS would resolve against the host's origin.
+          experimental: config.experimental?.renderBuiltUrl
+            ? {}
+            : { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },
+        } satisfies UserConfig
+      },
+      generateBundle(_output, bundle) {
+        const components = collectComponents(bundle, options, manifestFile)
+        this.emitFile({ type: 'asset', fileName: manifestFile, source: createManifest(options, components) })
+      },
+    },
+  ]
+}
+
+/**
+ * Builds only the exposed components, as browser ES modules plus a manifest.
+ * For frameworks that own the client build, such as TanStack Start: use it in a Vite config of its
+ * own and ship the output as static files, with `mfecpDev` in the main config.
  */
 export function mfecpBuild(options: MfecpOptions): Plugin {
   return {
@@ -33,31 +98,15 @@ export function mfecpBuild(options: MfecpOptions): Plugin {
       publicDir: false,
       build: {
         cssCodeSplit: true,
-        rollupOptions: {
+        rolldownOptions: {
           input: options.exposes,
-          // Without this the bundler may drop the entry's default export.
           preserveEntrySignatures: 'strict',
           output: { format: 'es' },
         },
       },
     }),
     generateBundle(_output, bundle) {
-      const components: Manifest['components'] = {}
-      for (const chunk of Object.values(bundle)) {
-        if (chunk.type !== 'chunk' || !chunk.isEntry) continue
-        // The entry's own CSS and that of the chunks it imports statically.
-        const css = new Set<string>()
-        const seen = new Set<string>()
-        const visit = (fileName: string) => {
-          const item = bundle[fileName]
-          if (seen.has(fileName) || item?.type !== 'chunk') return
-          seen.add(fileName)
-          item.imports.forEach(visit)
-          for (const file of item.viteMetadata?.importedCss ?? []) css.add(file)
-        }
-        visit(chunk.fileName)
-        components[chunk.name] = { entry: `./${chunk.fileName}`, css: [...css].map((file) => `./${file}`) }
-      }
+      const components = collectComponents(bundle, options, MANIFEST)
       this.emitFile({ type: 'asset', fileName: MANIFEST, source: createManifest(options, components) })
     },
   }
@@ -73,6 +122,17 @@ export function mfecpDev(options: MfecpOptions): Plugin {
   return {
     name: 'mfecp:dev',
     apply: 'serve',
+    config: (config) => ({
+      optimizeDeps: {
+        // Let Vite's first scan see the exposed modules. Otherwise it discovers their dependencies when a
+        // host asks for them and re-bundles, and the page briefly runs two copies of React.
+        // Setting `entries` turns off the default search for HTML files, hence `index.html`.
+        entries: [
+          ...(config.optimizeDeps?.entries ? [] : ['index.html']),
+          ...Object.values(options.exposes).map((file) => file.replace(/^\.\//, '')),
+        ],
+      },
+    }),
     configResolved(config) {
       root = config.root
       reactRefresh = config.plugins.some((plugin) => plugin.name.startsWith('vite:react'))
@@ -94,6 +154,14 @@ window.$RefreshSig$ ??= () => (type) => type`
       return `${reactRefresh ? `import '${PREAMBLE}'\n` : ''}export { default } from ${source}`
     },
     configureServer(server) {
+      const { config, httpServer } = server
+      httpServer?.once('listening', () => {
+        const address = httpServer.address()
+        // Without an origin, Vite's asset URLs start with `/` and would point at the host page.
+        // A custom `server.host` means other machines may connect, so the right origin is unknown.
+        if (config.server.origin || config.server.host || !address || typeof address === 'string') return
+        config.server.origin = `${config.server.https ? 'https' : 'http'}://localhost:${address.port}`
+      })
       server.middlewares.use(DEV_BASE + MANIFEST, (_request, response) => {
         const components = Object.fromEntries(
           Object.keys(options.exposes).map((name) => [name, { entry: `/@id/__x00__${VIRTUAL}${name}`, css: [] }]),

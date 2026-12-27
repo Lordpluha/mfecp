@@ -3,7 +3,8 @@ MFECP is an open protocol for interoperable micro-frontends. It defines a typed 
 
 > **Status: proof of concept.** Packages are private and every API may change.
 
-- [Working example: TanStack Start inside Next.js](examples/next-tanstack-start/README.md)
+- Working examples: [React + Vite](examples/react-vite/README.md),
+  [TanStack Start inside Next.js](examples/next-tanstack-start/README.md)
 - [Protocol draft](spec/draft-0.md)
 - [Decisions](docs/adr) and [prior art](docs/research/prior-art.md)
 - [Releasing and installing](docs/releasing.md)
