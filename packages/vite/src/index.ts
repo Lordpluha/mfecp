@@ -1,6 +1,9 @@
+import { once } from 'node:events'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { posix, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { type Manifest, PROTOCOL_VERSION } from '@lordpluha/mfecp-core'
-import type { Plugin, Rolldown, UserConfig } from 'vite'
+import { defaultAllowedOrigins, type Plugin, type ResolvedConfig, type Rolldown, type UserConfig } from 'vite'
 
 export interface MfecpOptions {
   /** Remote name, used in the manifest and in error messages. */
@@ -8,15 +11,135 @@ export interface MfecpOptions {
   version: string
   /** Component name -> module whose default export implements the component contract. */
   exposes: Record<string, string>
+  /**
+   * Origins of the pages that load this remote, such as `https://shop.example.com`.
+   * Adds them to the CORS list of `vite` and `vite preview`; `localhost` is always on it.
+   * It does not configure your production server: see `docs/guides/cors.md`.
+   */
+  hosts?: string[]
+  /**
+   * Path of the render endpoint, such as `/api/mfecp`. Turns on server rendering for hosts that ask for
+   * it. In development `mfecp` answers there itself; in production you mount `virtual:mfecp-server`.
+   */
+  server?: string
+  /**
+   * Public origin of this remote, such as `https://reviews.example.com`. Builds with `server` need it
+   * for the image URLs in server-rendered HTML.
+   */
+  origin?: string
+  /** Public base path of the app, for `mfecpBuild` only. The other plugins read Vite's `base`. */
+  base?: string
 }
 
+const ASSETS = 'virtual:mfecp-assets'
+const SERVER = 'virtual:mfecp-server'
+const CORE_SERVER = fileURLToPath(import.meta.resolve('@lordpluha/mfecp-core/server'))
 const MANIFEST = 'manifest.json'
 const DEV_BASE = '/mfecp/'
 const VIRTUAL = 'virtual:mfecp/'
 const PREAMBLE = `${VIRTUAL}react-refresh`
 
-const createManifest = ({ name, version }: MfecpOptions, components: Manifest['components']) =>
-  JSON.stringify({ protocol: PROTOCOL_VERSION, name, version, components } satisfies Manifest, null, 2)
+function createManifest({ name, version, server }: MfecpOptions, components: Manifest['components']) {
+  const items = Object.entries(components).map(([key, item]) => [
+    key,
+    server ? { ...item, render: joinUrl('/', server, encodeURIComponent(key)) } : item,
+  ])
+  const manifest: Manifest = { protocol: PROTOCOL_VERSION, name, version, components: Object.fromEntries(items) }
+  return JSON.stringify(manifest, null, 2)
+}
+
+/** Runs a Fetch API handler for a request of Vite's Node server. */
+async function respond(handler: (request: Request) => Promise<Response>, request: IncomingMessage, response: ServerResponse) {
+  const chunks: Buffer[] = []
+  request.on('data', (chunk: Buffer) => chunks.push(chunk))
+  await once(request, 'end')
+  const result = await handler(
+    new Request(new URL(request.url ?? '/', 'http://localhost'), {
+      method: request.method,
+      headers: { 'content-type': 'application/json' },
+      ...(request.method === 'POST' && { body: Buffer.concat(chunks) }),
+    }),
+  )
+  response.writeHead(result.status, Object.fromEntries(result.headers))
+  response.end(await result.text())
+}
+
+const joinUrl = (...parts: string[]) => parts.join('/').replace(/(?<!:)\/{2,}/g, '/')
+
+/**
+ * What every mode needs: `virtual:mfecp-assets`, `virtual:mfecp-server`, and absolute asset URLs in
+ * server-rendered HTML, because that HTML is inserted into pages of another origin.
+ */
+function mfecpShared(options: MfecpOptions, publicBase?: string): Plugin {
+  const RELATIVE_ROOT = '__MFECP_RELATIVE_ROOT__'
+  let config: ResolvedConfig
+  return {
+    name: 'mfecp:shared',
+    config(user, { command }) {
+      if (command === 'build' && options.server && !options.origin)
+        throw new Error('mfecp: `server` needs `origin`, the public origin of this remote, such as https://reviews.example.com')
+      const define = { __MFECP_HYDRATE__: JSON.stringify(Boolean(options.server)) }
+      if (command !== 'build' || !options.origin || user.experimental?.renderBuiltUrl) return { define }
+      const base = user.base ?? '/'
+      return {
+        define,
+        experimental: {
+          renderBuiltUrl: (file, { ssr }) => (ssr ? joinUrl(options.origin!, base, file) : undefined),
+        },
+      }
+    },
+    configResolved(resolved) {
+      config = resolved
+    },
+    resolveId(id) {
+      if (id === ASSETS) return `\0${ASSETS}`
+      // `vite build --ssr virtual:mfecp-server` arrives as a path below the root.
+      if (id === SERVER || id === resolve(config.root, SERVER)) return `\0${SERVER}`
+    },
+    load(id) {
+      if (id === `\0${SERVER}`) {
+        const names = Object.keys(options.exposes)
+        // Absolute: a strict package manager does not let the app import our dependencies.
+        return `import { createRenderHandler } from ${JSON.stringify(CORE_SERVER)}
+${names.map((name, index) => `import c${index} from ${JSON.stringify(resolve(config.root, options.exposes[name]!))}`).join('\n')}
+export const handler = createRenderHandler({ ${names.map((name, index) => `${JSON.stringify(name)}: c${index}`).join(', ')} })
+export default handler`
+      }
+      if (id !== `\0${ASSETS}`) return
+      const base = publicBase ?? config.base
+      // With a relative base, only the finished chunk knows how far it is from the root.
+      const relative = base === '' || base === './'
+      const root = JSON.stringify(relative ? RELATIVE_ROOT : base)
+      const origin = options.origin ?? config.server.origin
+      const absolute = Boolean(options.server && origin)
+      // `base` is a variable, because Vite rewrites `new URL('literal', import.meta.url)`.
+      return `const base = ${root}
+const toFile = (path) => path.replace(/^\\/+/, '')
+export function publicUrl(path) {
+  if (import.meta.env.SSR) return ${absolute ? JSON.stringify(joinUrl(origin!, relative ? '/' : base, '/')) : relative ? "'./'" : 'base'} + toFile(path)
+  const url = new URL(toFile(path), new URL(base, import.meta.url))
+  // On the remote's own pages this matches what the server rendered.
+  return ${absolute ? 'false' : 'url.origin === location.origin'} ? url.pathname + url.search + url.hash : url.href
+}`
+    },
+    renderChunk(code, chunk) {
+      if (!code.includes(RELATIVE_ROOT)) return
+      const root = posix.relative(posix.dirname(chunk.fileName), '.')
+      return { code: code.replaceAll(RELATIVE_ROOT, root ? `${root}/` : './'), map: null }
+    },
+  }
+}
+
+/**
+ * Gives the framework a file of its own. Its hash then survives a release of the components, so returning
+ * visitors download only what has changed. Other packages stay where the bundler puts them: one that only
+ * a lazy component uses must not load up front.
+ */
+const FRAMEWORK = /[\\/]node_modules[\\/](?:react|react-dom|scheduler|vue|@vue|svelte|@angular|rxjs|tslib)[\\/]/
+const splitFramework = (output: Rolldown.OutputOptions | Rolldown.OutputOptions[] | undefined) =>
+  Array.isArray(output) || output?.codeSplitting !== undefined || output?.manualChunks || output?.advancedChunks
+    ? undefined
+    : { codeSplitting: { groups: [{ name: 'framework', test: FRAMEWORK }] } }
 
 /** Lists the exposed entry chunks of a finished bundle, with URLs relative to the manifest. */
 function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOptions, manifestFile: string) {
@@ -50,10 +173,30 @@ function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOpti
 export function mfecp(options: MfecpOptions): Plugin[] {
   const manifestFile = `${DEV_BASE.slice(1)}${MANIFEST}`
   return [
-    mfecpDev(options),
+    ...mfecpDev(options),
+    {
+      name: 'mfecp:dev-server',
+      apply: 'serve',
+      configureServer(server) {
+        if (!options.server) return
+        // Compile now. The first render would otherwise take longer than a host is willing to wait.
+        server.httpServer?.once('listening', () => {
+          // An error is reported by the first request.
+          server.ssrLoadModule(SERVER).catch(() => {})
+        })
+        server.middlewares.use(joinUrl('/', options.server), async (request, response, next) => {
+          try {
+            const { handler } = await server.ssrLoadModule(SERVER)
+            await respond(handler, request, response)
+          } catch (error) {
+            next(error)
+          }
+        })
+      },
+    },
     {
       name: 'mfecp:app-build',
-      apply: 'build',
+      apply: (_config, { command, isSsrBuild }) => command === 'build' && !isSsrBuild,
       config(config: UserConfig) {
         const root = resolve(config.root ?? '.')
         const input = config.build?.rolldownOptions?.input ?? config.build?.rollupOptions?.input
@@ -67,12 +210,15 @@ export function mfecp(options: MfecpOptions): Plugin[] {
               input: { ...pages, ...options.exposes },
               // Without this the bundler may drop the entry's default export.
               preserveEntrySignatures: 'strict',
+              output: splitFramework(config.build?.rolldownOptions?.output),
             },
           },
           // With `base: '/'`, images and lazy chunks used from JS would resolve against the host's origin.
-          experimental: config.experimental?.renderBuiltUrl
-            ? {}
-            : { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },
+          experimental: {
+            renderBuiltUrl: (file, context) =>
+              config.experimental?.renderBuiltUrl?.(file, context) ??
+              (context.hostType === 'js' ? { relative: true } : undefined),
+          },
         } satisfies UserConfig
       },
       generateBundle(_output, bundle) {
@@ -88,11 +234,11 @@ export function mfecp(options: MfecpOptions): Plugin[] {
  * For frameworks that own the client build, such as TanStack Start: use it in a Vite config of its
  * own and ship the output as static files, with `mfecpDev` in the main config.
  */
-export function mfecpBuild(options: MfecpOptions): Plugin {
-  return {
+export function mfecpBuild(options: MfecpOptions): Plugin[] {
+  const build: Plugin = {
     name: 'mfecp:build',
     apply: 'build',
-    config: () => ({
+    config: (config) => ({
       // Relative URLs keep the output independent of where it is deployed.
       base: './',
       publicDir: false,
@@ -101,7 +247,7 @@ export function mfecpBuild(options: MfecpOptions): Plugin {
         rolldownOptions: {
           input: options.exposes,
           preserveEntrySignatures: 'strict',
-          output: { format: 'es' },
+          output: { format: 'es', ...splitFramework(config.build?.rolldownOptions?.output) },
         },
       },
     }),
@@ -110,19 +256,23 @@ export function mfecpBuild(options: MfecpOptions): Plugin {
       this.emitFile({ type: 'asset', fileName: MANIFEST, source: createManifest(options, components) })
     },
   }
+  return [mfecpShared(options, options.base ?? '/'), build]
 }
 
 /**
  * Serves the same manifest from the dev server, pointing at untouched source modules,
- * so edits reach the host through Vite's own HMR.
+ * so edits reach the host through Vite's own HMR. Also needed in builds, where it provides
+ * `virtual:mfecp-assets`.
  */
-export function mfecpDev(options: MfecpOptions): Plugin {
+export function mfecpDev(options: MfecpOptions): Plugin[] {
   let root = process.cwd()
   let reactRefresh = false
-  return {
+  const dev: Plugin = {
     name: 'mfecp:dev',
     apply: 'serve',
     config: (config) => ({
+      // Set explicitly, because Nitro turns CORS off when nobody has.
+      server: config.server?.cors === undefined ? { cors: { origin: [defaultAllowedOrigins, ...(options.hosts ?? [])] } } : {},
       optimizeDeps: {
         // Let Vite's first scan see the exposed modules. Otherwise it discovers their dependencies when a
         // host asks for them and re-bundles, and the page briefly runs two copies of React.
@@ -173,4 +323,5 @@ window.$RefreshSig$ ??= () => (type) => type`
       })
     },
   }
+  return [mfecpShared(options), dev]
 }

@@ -1,3 +1,10 @@
 packages:
   - packages/*
+  - examples/*
   - examples/*/*
+# Their prebuilt binaries are enough.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

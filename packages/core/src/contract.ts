@@ -20,6 +20,11 @@ export interface MountContext<C extends Contract> {
   onError(error: unknown): void
   /** Aborted when the host disposes of the mount, even if `mount` has not settled yet. */
   signal: AbortSignal
+  /**
+   * Set when `target` holds the HTML that `render` produced for the same `props` and this id.
+   * Only passed to a component whose `meta.hydrates` is true.
+   */
+  hydrateId?: string
 }
 
 export interface Instance<C extends Contract> {
@@ -33,6 +38,8 @@ export interface ComponentMeta<C extends Contract = Contract> {
   name: string
   /** Every event the component can emit. Types are erased, so adapters need the names at runtime. */
   events: ReadonlyArray<keyof C['events'] & string>
+  /** Whether `mount` can take over server-rendered HTML. Otherwise the host replaces that HTML. */
+  hydrates?: boolean
 }
 
 /** What a remote entry module exports as `default`. */
@@ -42,11 +49,21 @@ export interface RemoteComponent<C extends Contract = Contract> {
   mount(target: HTMLElement, context: MountContext<C>): Instance<C> | Promise<Instance<C>>
 }
 
+/** What the same entry module exports as `default` on the remote's own server. */
+export interface ServerComponent<C extends Contract = Contract> {
+  protocol: string
+  meta: ComponentMeta<C>
+  /** Renders to HTML. `id` is unique within the page, for generated element ids. */
+  render(props: C['props'], context: { id: string }): Promise<string>
+}
+
 export interface ManifestComponent {
   /** ES module URL, relative to the manifest. */
   entry: string
   /** Stylesheet URLs, relative to the manifest. */
   css: string[]
+  /** Optional render endpoint, relative to the manifest. Called by host servers, never by browsers. */
+  render?: string
 }
 
 export interface Manifest {

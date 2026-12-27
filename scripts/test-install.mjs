@@ -1,0 +1,163 @@
+// Installs the packed packages into a clean project with every package manager, and builds a page.
+// Usage: node scripts/test-install.mjs [npm pnpm yarn yarn-classic bun]
+// Needs `pnpm build:packages` first. Everything except @lordpluha/* comes from the public registry.
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+
+const run = promisify(execFile)
+const root = join(import.meta.dirname, '..')
+const work = await mkdtemp(join(tmpdir(), 'mfecp-install-'))
+
+/** A scoped registry, as in .npmrc for GitHub Packages. Yarn Berry has its own file. */
+const npmrc = (registry) => ({ '.npmrc': `@lordpluha:registry=${registry}\n` })
+const MANAGERS = {
+  npm: { command: ['npm', 'install', '--no-audit', '--no-fund'], files: npmrc },
+  pnpm: { command: ['npx', '-y', 'pnpm@latest', 'install', '--ignore-scripts'], files: npmrc },
+  yarn: {
+    command: ['npx', '-y', '@yarnpkg/cli-dist@latest', 'install'],
+    // Yarn holds back fresh versions of packages that are not approved.
+    // It defaults to Plug'n'Play, which gives the strictest check of declared dependencies.
+    files: (registry) => ({
+      '.yarnrc.yml': `npmScopes:\n  lordpluha:\n    npmRegistryServer: "${registry}"\nunsafeHttpWhitelist: ["localhost"]\nenableTelemetry: false\nenableImmutableInstalls: false\nenableGlobalCache: false\nnpmPreapprovedPackages: ["@lordpluha/*"]\n`,
+      'yarn.lock': '',
+    }),
+    node: ['npx', '-y', '@yarnpkg/cli-dist@latest', 'node'],
+  },
+  'yarn-classic': { command: ['npx', '-y', 'yarn@1', 'install', '--ignore-scripts', '--ignore-engines'], files: npmrc },
+  bun: { command: ['npx', '-y', 'bun@latest', 'install'], files: npmrc },
+}
+
+async function pack() {
+  const packages = {}
+  for (const directory of await readdir(join(root, 'packages'))) {
+    const cwd = join(root, 'packages', directory)
+    // pnpm replaces `workspace:*` with real versions, as it does when it publishes.
+    const { stdout } = await run('pnpm', ['pack', '--json', '--pack-destination', work], { cwd })
+    const file = JSON.parse(stdout).filename.split('/').pop()
+    const { stdout: text } = await run('tar', ['-xzOf', join(work, file), 'package/package.json'])
+    packages[JSON.parse(text).name] = { manifest: JSON.parse(text), file }
+  }
+  return packages
+}
+
+async function serve(packages) {
+  const server = createServer(async (request, response) => {
+    const path = decodeURIComponent(request.url.slice(1).split('?')[0])
+    if (path.startsWith('-/')) return response.end(await readFile(join(work, path.slice(2))))
+    const item = packages[path]
+    if (!item) return response.writeHead(404).end('{}')
+    const content = await readFile(join(work, item.file))
+    const { version } = item.manifest
+    const dist = {
+      tarball: `http://localhost:${server.address().port}/-/${item.file}`,
+      integrity: `sha512-${createHash('sha512').update(content).digest('base64')}`,
+      shasum: createHash('sha1').update(content).digest('hex'),
+    }
+    response.setHeader('content-type', 'application/json')
+    response.end(
+      JSON.stringify({ name: path, 'dist-tags': { latest: version }, versions: { [version]: { ...item.manifest, dist } } }),
+    )
+  })
+  await new Promise((resolve) => server.listen(0, resolve))
+  return server
+}
+
+const PROJECT = {
+  'index.html': '<script type="module" src="/main.js"></script>',
+  'main.js': `import { createRemoteComponent as react } from '@lordpluha/mfecp-react/host'
+import { createRemoteComponent as vue } from '@lordpluha/mfecp-vue/host'
+import { createRemoteComponent as svelte } from '@lordpluha/mfecp-svelte/host'
+const reference = { manifest: 'https://reviews.example.com/mfecp/manifest.json', name: 'Card' }
+console.log(react(reference), vue(reference), svelte(reference))
+`,
+  'card.js': `import { exposeVue } from '@lordpluha/mfecp-vue/remote'
+import { h } from 'vue'
+export default exposeVue({ props: ['text'], render() { return h('b', this.text) } }, { name: 'Card', events: {} })
+`,
+  'Badge.svelte': `<script>let { text } = $props()</script>
+<i>{text}</i>
+`,
+  'badge.js': `import { exposeSvelte } from '@lordpluha/mfecp-svelte/remote'
+import Badge from './Badge.svelte'
+export default exposeSvelte(Badge, { name: 'Badge', events: {} })
+`,
+  'vite.config.js': `import { mfecp } from '@lordpluha/mfecp-vite'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
+export default {
+  plugins: [svelte(), mfecp({ name: 'app', version: '1.0.0', exposes: { Card: './card.js', Badge: './badge.js' }, server: '/api/mfecp', origin: 'https://app.example.com' })],
+}
+`,
+  // One process for all steps, because Plug'n'Play replaces Node's resolution.
+  'check.js': `import { readdir } from 'node:fs/promises'
+import { build, createServer } from 'vite'
+await build({ logLevel: 'warn' })
+await build({ logLevel: 'warn', build: { ssr: 'virtual:mfecp-server', outDir: 'server' } })
+const [file] = (await readdir('server')).filter((name) => name.endsWith('.js'))
+const { handler } = await import(new URL('server/' + file, import.meta.url))
+const dev = await createServer({ logLevel: 'warn', server: { port: 0 } })
+await dev.listen()
+const devOrigin = 'http://localhost:' + dev.httpServer.address().port
+for (const [mode, send] of [['build', handler], ['dev', (request) => fetch(request)]])
+  for (const [name, tag] of [['Card', 'b'], ['Badge', 'i']]) {
+    const body = JSON.stringify({ protocol: '0.1', id: 'x', props: { text: 'It works' } })
+    const response = await send(new Request(devOrigin + '/api/mfecp/' + name, { method: 'POST', body }))
+    const { html } = await response.json()
+    if (!html?.includes('<' + tag + '>It works</' + tag + '>')) throw new Error(mode + ', ' + name + ': unexpected HTML ' + html)
+  }
+await dev.close()
+await import('@lordpluha/mfecp-react/server')
+`,
+}
+
+async function check(name, registry, packages) {
+  const { command, files, node = ['node'] } = MANAGERS[name]
+  const cwd = join(work, name)
+  await mkdir(cwd)
+  const version = (item) => packages[`@lordpluha/mfecp-${item}`].manifest.version
+  const manifest = {
+    name: 'install-test',
+    private: true,
+    type: 'module',
+    dependencies: {
+      ...Object.fromEntries(['react', 'vue', 'svelte', 'vite'].map((item) => [`@lordpluha/mfecp-${item}`, version(item)])),
+      '@sveltejs/vite-plugin-svelte': '^7.4.0',
+      react: '^19.3.1',
+      'react-dom': '^19.3.1',
+      svelte: '^5.63.0',
+      vite: '^8.4.6',
+      vue: '^3.5.48',
+    },
+  }
+  for (const [file, content] of Object.entries({ ...PROJECT, 'package.json': JSON.stringify(manifest), ...files(registry) }))
+    await writeFile(join(cwd, file), content)
+  // setup-node's .npmrc refers to the token, and Yarn 1 refuses to start without it.
+  const env = { ...process.env, COREPACK_ENABLE_STRICT: '0', CI: '', NODE_AUTH_TOKEN: 'unused' }
+  await run(command[0], command.slice(1), { cwd, env, maxBuffer: 1e8 })
+  await run(node[0], [...node.slice(1), 'check.js'], { cwd, env, maxBuffer: 1e8 })
+}
+
+const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(MANAGERS)
+const packages = await pack()
+const server = await serve(packages)
+const results = await Promise.all(
+  names.map(async (name) => {
+    try {
+      await check(name, `http://localhost:${server.address().port}/`, packages)
+      console.log(`ok    ${name}`)
+      return true
+    } catch (error) {
+      console.log(`FAIL  ${name}\n${error.stdout ?? ''}${error.stderr ?? error.stack}`)
+      return false
+    }
+  }),
+)
+server.close()
+// Set KEEP=1 to look at the projects afterwards.
+if (process.env.KEEP) console.log(work)
+else await rm(work, { recursive: true, force: true })
+process.exitCode = results.every(Boolean) ? 0 : 1

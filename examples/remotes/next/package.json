@@ -1,0 +1,28 @@
+{
+  "name": "@poc/remote-next",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:mfecp": "vite build --config vite.mfecp.config.ts",
+    "dev": "pnpm build:mfecp && next dev -p 4251",
+    "build": "pnpm build:mfecp && next build",
+    "start": "next start -p 4251",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-react": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@lordpluha/mfecp-vite": "workspace:*",
+    "@poc/contract": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,7 +1,0 @@
-{
-  "name": "@poc/e2e-vite",
-  "private": true,
-  "type": "module",
-  "scripts": { "e2e": "playwright test", "e2e:dev": "POC_MODE=dev playwright test" },
-  "devDependencies": { "@playwright/test": "^1.66.1", "@types/node": "^26.6.12" }
-}

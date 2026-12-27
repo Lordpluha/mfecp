@@ -1,0 +1,22 @@
+{
+  "name": "@poc/host-vue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4210 --strictPort",
+    "build": "vite build",
+    "start": "vite preview --port 4210 --strictPort",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-vue": "workspace:*",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@poc/contract": "workspace:*",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vue-tsc": "^3.4.5"
+  }
+}
