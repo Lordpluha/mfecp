@@ -18,7 +18,8 @@ Work is merged into `develop`. `master` holds only released code.
 Merge the pull requests of steps 3 and 4 with a merge commit, not a squash.
 
 The rules of `master` and `develop` require green checks. GitHub does not run them for a pull request that a workflow has
-opened, so the workflows start CI themselves. If CI is missing, close the pull request and open it again.
+opened. Close the pull request and open it again: CI then runs in your name. Starting CI from the workflow does not help,
+because the rules do not count a run that does not belong to the pull request.
 
 All packages share one version, which is also the version in the root `package.json`. If publishing fails,
 re-run the workflow: published versions are skipped, and the tag is created last.
