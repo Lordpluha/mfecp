@@ -25,6 +25,12 @@ export const DEFAULT_TIMEOUT_MS = 10_000
 // One comment covers both webpack and Turbopack: leave the import to the browser.
 const nativeImport = (url: string): Promise<unknown> => import(/* webpackIgnore: true */ /* @vite-ignore */ url)
 
+// Browsers hide the reason of a cross-origin failure from scripts, so name the usual one.
+const corsHint = (url: string) =>
+  typeof location !== 'undefined' && new URL(url).origin !== location.origin
+    ? `; if it is reachable, check that it sends Access-Control-Allow-Origin for ${location.origin}`
+    : ''
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -69,7 +75,7 @@ async function fetchManifest(url: string, timeoutMs: number): Promise<Manifest> 
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     body = await response.json()
   } catch (error) {
-    throw new MfecpError('MANIFEST_UNAVAILABLE', `cannot load ${url}`, error)
+    throw new MfecpError('MANIFEST_UNAVAILABLE', `cannot load ${url}${corsHint(url)}`, error)
   }
   return parseManifest(body, url)
 }
@@ -136,7 +142,7 @@ export async function loadRemoteComponent<C extends Contract>(
   const css = item.css.map((href) => resolveAsset(href, manifestUrl))
   const [module] = await Promise.all([
     importModule(entry).catch((error: unknown) => {
-      throw new MfecpError('ENTRY_UNAVAILABLE', `cannot import ${entry}`, error)
+      throw new MfecpError('ENTRY_UNAVAILABLE', `cannot import ${entry}${corsHint(entry)}`, error)
     }),
     ...css.map(loadStylesheet),
   ])

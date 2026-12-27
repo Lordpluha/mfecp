@@ -1,17 +1,20 @@
-import { type Contract, PROTOCOL_VERSION, type RemoteComponent } from '@lordpluha/mfecp-core'
+import {
+  type Contract,
+  type ContractProps,
+  createHandlers,
+  type EventNames,
+  PROTOCOL_VERSION,
+  type RemoteComponent,
+} from '@lordpluha/mfecp-core'
 import { type ComponentType, type ReactNode, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { type EventHandlers, handlerName } from './props.js'
 
-export type { EventHandlers } from './props.js'
-
-/** Props a React component receives when it implements contract `C`. */
-export type ContractProps<C extends Contract> = C['props'] & EventHandlers<C>
+export type { ContractProps, EventHandlers } from '@lordpluha/mfecp-core'
 
 export interface ExposeOptions<C extends Contract> {
   name: string
-  /** Every event of the contract. The type rejects a missing or unknown name. */
-  events: Record<keyof C['events'] & string, true>
+  /** Every event of the contract. */
+  events: EventNames<C>
 }
 
 function Committed({ onCommit, children }: { onCommit: () => void; children: ReactNode }) {
@@ -43,9 +46,7 @@ export function exposeReact<C extends Contract>(
       // Covers a first render that throws or never commits: `mount` then never returns an instance.
       signal.addEventListener('abort', unmount, { once: true })
 
-      const handlers = Object.fromEntries(
-        eventNames.map((event) => [handlerName(event), (payload: never) => emit(event, payload)]),
-      )
+      const handlers = createHandlers(eventNames, emit)
       const committed = Promise.withResolvers<void>()
       const render = (next: C['props']) => {
         // Update after unmount would throw inside React; the host no longer cares.

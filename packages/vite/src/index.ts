@@ -1,6 +1,6 @@
 import { posix, resolve } from 'node:path'
 import { type Manifest, PROTOCOL_VERSION } from '@lordpluha/mfecp-core'
-import type { Plugin, Rolldown, UserConfig } from 'vite'
+import { defaultAllowedOrigins, type Plugin, type Rolldown, type UserConfig } from 'vite'
 
 export interface MfecpOptions {
   /** Remote name, used in the manifest and in error messages. */
@@ -8,8 +8,17 @@ export interface MfecpOptions {
   version: string
   /** Component name -> module whose default export implements the component contract. */
   exposes: Record<string, string>
+  /**
+   * Origins of the pages that load this remote, such as `https://shop.example.com`.
+   * Adds them to the CORS list of `vite` and `vite preview`; `localhost` is always on it.
+   * It does not configure your production server: see `docs/guides/cors.md`.
+   */
+  hosts?: string[]
+  /** Public base path of the app, for `mfecpBuild` only. The other plugins read Vite's `base`. */
+  base?: string
 }
 
+const ASSETS = 'virtual:mfecp-assets'
 const MANIFEST = 'manifest.json'
 const DEV_BASE = '/mfecp/'
 const VIRTUAL = 'virtual:mfecp/'
@@ -17,6 +26,40 @@ const PREAMBLE = `${VIRTUAL}react-refresh`
 
 const createManifest = ({ name, version }: MfecpOptions, components: Manifest['components']) =>
   JSON.stringify({ protocol: PROTOCOL_VERSION, name, version, components } satisfies Manifest, null, 2)
+
+/**
+ * Provides `publicUrl` from `virtual:mfecp-assets`: the URL of a file in `public/` on the remote's own
+ * origin. A plain `/logo.svg` in markup would point at the host page.
+ */
+function mfecpAssets(publicBase?: string): Plugin {
+  const RELATIVE_ROOT = '__MFECP_RELATIVE_ROOT__'
+  let base = '/'
+  return {
+    name: 'mfecp:assets',
+    configResolved(config) {
+      base = publicBase ?? config.base
+    },
+    resolveId: (id) => (id === ASSETS ? `\0${ASSETS}` : undefined),
+    load(id) {
+      if (id !== `\0${ASSETS}`) return
+      // With a relative base, only the finished chunk knows how far it is from the root.
+      const relative = base === '' || base === './'
+      return `const base = ${JSON.stringify(relative ? RELATIVE_ROOT : base)}
+export function publicUrl(path) {
+  const file = path.replace(/^\\/+/, '')
+  if (import.meta.env.SSR) return ${relative ? "'./'" : 'base'} + file
+  const url = new URL(file, new URL(base, import.meta.url))
+  // On the remote's own pages this matches what the server rendered.
+  return url.origin === location.origin ? url.pathname + url.search + url.hash : url.href
+}`
+    },
+    renderChunk(code, chunk) {
+      if (!code.includes(RELATIVE_ROOT)) return
+      const root = posix.relative(posix.dirname(chunk.fileName), '.')
+      return { code: code.replaceAll(RELATIVE_ROOT, root ? `${root}/` : './'), map: null }
+    },
+  }
+}
 
 /** Lists the exposed entry chunks of a finished bundle, with URLs relative to the manifest. */
 function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOptions, manifestFile: string) {
@@ -50,7 +93,7 @@ function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOpti
 export function mfecp(options: MfecpOptions): Plugin[] {
   const manifestFile = `${DEV_BASE.slice(1)}${MANIFEST}`
   return [
-    mfecpDev(options),
+    ...mfecpDev(options),
     {
       name: 'mfecp:app-build',
       apply: 'build',
@@ -88,8 +131,8 @@ export function mfecp(options: MfecpOptions): Plugin[] {
  * For frameworks that own the client build, such as TanStack Start: use it in a Vite config of its
  * own and ship the output as static files, with `mfecpDev` in the main config.
  */
-export function mfecpBuild(options: MfecpOptions): Plugin {
-  return {
+export function mfecpBuild(options: MfecpOptions): Plugin[] {
+  const build: Plugin = {
     name: 'mfecp:build',
     apply: 'build',
     config: () => ({
@@ -110,19 +153,23 @@ export function mfecpBuild(options: MfecpOptions): Plugin {
       this.emitFile({ type: 'asset', fileName: MANIFEST, source: createManifest(options, components) })
     },
   }
+  return [mfecpAssets(options.base ?? '/'), build]
 }
 
 /**
  * Serves the same manifest from the dev server, pointing at untouched source modules,
- * so edits reach the host through Vite's own HMR.
+ * so edits reach the host through Vite's own HMR. Also needed in builds, where it provides
+ * `virtual:mfecp-assets`.
  */
-export function mfecpDev(options: MfecpOptions): Plugin {
+export function mfecpDev(options: MfecpOptions): Plugin[] {
   let root = process.cwd()
   let reactRefresh = false
-  return {
+  const dev: Plugin = {
     name: 'mfecp:dev',
     apply: 'serve',
     config: (config) => ({
+      // Set explicitly, because Nitro turns CORS off when nobody has.
+      server: config.server?.cors === undefined ? { cors: { origin: [defaultAllowedOrigins, ...(options.hosts ?? [])] } } : {},
       optimizeDeps: {
         // Let Vite's first scan see the exposed modules. Otherwise it discovers their dependencies when a
         // host asks for them and re-bundles, and the page briefly runs two copies of React.
@@ -173,4 +220,5 @@ window.$RefreshSig$ ??= () => (type) => type`
       })
     },
   }
+  return [mfecpAssets(), dev]
 }

@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "declaration": false,
+    "types": [
+      "vite/client",
+      "@lordpluha/mfecp-vite/client"
+    ],
+    "experimentalDecorators": true,
+    "importHelpers": true
+  },
+  "include": [
+    "src"
+  ],
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  }
+}

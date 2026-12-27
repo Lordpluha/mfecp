@@ -1,18 +1,22 @@
 'use client'
 
 import {
+  type AnyProps,
   type Contract,
   createSession,
+  type EventHandlers,
+  handlerName,
   type LoadOptions,
   loadRemoteComponent,
   type MfecpError,
   type RemoteReference,
   type Session,
+  shallowEqual,
+  splitProps,
 } from '@lordpluha/mfecp-core'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { type EventHandlers, handlerName, isHandler } from './props.js'
 
-export type { EventHandlers } from './props.js'
+export type { EventHandlers } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
   /** Shown on the server and until the remote has rendered. */
@@ -29,21 +33,8 @@ export type RemoteProps<C extends Contract> = C['props'] &
   }
 
 type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpError }
-type AnyProps = Record<string, unknown>
 
 const LOADING: Status = { state: 'loading' }
-
-function shallowEqual(a: AnyProps, b: AnyProps) {
-  const keys = Object.keys(a)
-  return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]))
-}
-
-function splitProps(all: AnyProps) {
-  const props: AnyProps = {}
-  const handlers: AnyProps = {}
-  for (const [key, value] of Object.entries(all)) (isHandler(key, value) ? handlers : props)[key] = value
-  return { props, handlers }
-}
 
 /**
  * Turns a remote component into a React component with typed props and event handlers.

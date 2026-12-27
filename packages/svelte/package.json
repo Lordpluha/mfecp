@@ -1,0 +1,47 @@
+{
+  "name": "@lordpluha/mfecp-svelte",
+  "version": "0.1.0",
+  "description": "Svelte adapter for MFECP: consume remote components and expose your own.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lordpluha/mfecp.git",
+    "directory": "packages/svelte"
+  },
+  "type": "module",
+  "exports": {
+    "./host": {
+      "types": "./dist/types/host.d.ts",
+      "svelte": "./dist/src/host.js",
+      "default": "./dist/src/host.js"
+    },
+    "./remote": {
+      "types": "./dist/types/remote.d.ts",
+      "svelte": "./dist/src/remote.js",
+      "default": "./dist/src/remote.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "scripts": {
+    "build": "svelte-package -i src -o dist",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "svelte": "^5.29.0"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^4.0.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^6.0.3"
+  }
+}
