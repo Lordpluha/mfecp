@@ -1,5 +1,14 @@
 # @lordpluha/mfecp-angular
 
+## 0.4.1
+
+### Patch Changes
+
+- 7a0e747: The server build reads the finished component from the DOM instead of cutting it out of the page's HTML with regular expressions. The result is the same.
+- 0804192: The packages are public. Installing them from GitHub Packages still needs a token.
+- Updated dependencies [0804192]
+  - @lordpluha/mfecp-core@0.4.1
+
 ## 0.4.0
 
 ### Patch Changes

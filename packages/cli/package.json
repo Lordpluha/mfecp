@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-cli",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Reads, shares and compares the contracts of MFECP components.",
   "license": "Apache-2.0",
   "repository": {
@@ -23,7 +23,7 @@
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",

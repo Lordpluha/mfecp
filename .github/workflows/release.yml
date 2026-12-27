@@ -27,6 +27,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     env:
       TARGET: master
     steps:
@@ -74,7 +75,7 @@ jobs:
           node scripts/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"
           { echo "## Release v$version"; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
 
-      # A pull request opened with GITHUB_TOKEN does not start CI, so the checks run here.
+      # Before anything is pushed: a release that fails here leaves no branch behind.
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm typecheck
@@ -117,12 +118,14 @@ jobs:
             gh api graphql --input - --silent
 
           {
-            echo "Merging this pull request publishes \`v$VERSION\` to GitHub Packages (private),"
+            echo "Merging this pull request publishes \`v$VERSION\` to GitHub Packages,"
             echo "then creates the tag and the GitHub Release."
             echo
             cat "$RUNNER_TEMP/notes.md"
           } > "$RUNNER_TEMP/body.md"
           url=$(gh pr create --base "$TARGET" --head "$branch" --title "chore(release): v$VERSION" \
             --body-file "$RUNNER_TEMP/body.md")
+          # A pull request opened with GITHUB_TOKEN does not start CI, but the rules of the branch require it.
+          gh workflow run ci.yml --ref "$branch"
           echo "::notice::Opened $url"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"

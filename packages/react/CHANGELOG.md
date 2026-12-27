@@ -1,5 +1,13 @@
 # @lordpluha/mfecp-react
 
+## 0.4.1
+
+### Patch Changes
+
+- 0804192: The packages are public. Installing them from GitHub Packages still needs a token.
+- Updated dependencies [0804192]
+  - @lordpluha/mfecp-core@0.4.1
+
 ## 0.4.0
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @lordpluha/mfecp-core
 
+## 0.4.1
+
+### Patch Changes
+
+- 0804192: The packages are public. Installing them from GitHub Packages still needs a token.
+
 ## 0.4.0
 
 ### Minor Changes

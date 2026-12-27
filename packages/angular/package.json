@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-angular",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Angular adapter for MFECP: consume remote components and expose your own.",
   "license": "Apache-2.0",
   "repository": {
@@ -29,10 +29,11 @@
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf .build && ngc -p tsconfig.json --outDir .build && rm -rf dist && mv .build dist",
+    "test": "node --test \"test/*.test.mjs\"",
     "typecheck": "ngc -p tsconfig.json --noEmit"
   },
   "dependencies": {

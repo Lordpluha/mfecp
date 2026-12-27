@@ -9,7 +9,7 @@ import {
   type Type,
 } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
-import { provideServerRendering, renderApplication } from '@angular/platform-server'
+import { BEFORE_APP_SERIALIZED, provideServerRendering, renderApplication } from '@angular/platform-server'
 import type { ExposeOptions } from './remote.js'
 
 /**
@@ -25,7 +25,8 @@ export function exposeAngular<C extends Contract>(
     meta: { name, events: Object.keys(events) as Array<keyof C['events'] & string> },
     async render(props) {
       let failure: { error: unknown } | undefined
-      const page = await renderApplication(
+      let html = ''
+      await renderApplication(
         async (context) => {
           const app = await createApplication(
             {
@@ -35,6 +36,18 @@ export function exposeAngular<C extends Contract>(
                 { provide: APP_ID, useValue: `mfecp-${name}` },
                 { provide: ErrorHandler, useValue: { handleError: (error: unknown) => (failure ??= { error }) } },
                 ...providers,
+                {
+                  // The page is complete now. Take the scoped styles from its head and the component from its
+                  // body, without the scripts that would start an Angular application.
+                  provide: BEFORE_APP_SERIALIZED,
+                  multi: true,
+                  useFactory: (document: Document) => () => {
+                    for (const script of Array.from(document.body.querySelectorAll('script'))) script.remove()
+                    const styles = Array.from(document.head.querySelectorAll('style'), (style) => style.outerHTML)
+                    html = styles.join('') + document.body.innerHTML
+                  },
+                  deps: [DOCUMENT],
+                },
               ],
             },
             context,
@@ -52,10 +65,7 @@ export function exposeAngular<C extends Contract>(
         { document: '<!doctype html><html><head></head><body></body></html>', url: '/' },
       )
       if (failure) throw failure.error
-      // The page is Angular's own output: scoped styles in the head, the component in the body.
-      const styles = page.match(/<style[^>]*>[\s\S]*?<\/style>/g) ?? []
-      const body = page.slice(page.indexOf('>', page.indexOf('<body')) + 1, page.lastIndexOf('</body>'))
-      return styles.join('') + body.replace(/<script[\s\S]*?<\/script>/g, '')
+      return html
     },
   }
 }

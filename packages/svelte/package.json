@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-svelte",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Svelte adapter for MFECP: consume remote components and expose your own.",
   "license": "Apache-2.0",
   "repository": {
@@ -30,7 +30,7 @@
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf .build && svelte-package -i src -o .build && rm -rf dist && mv .build dist",
