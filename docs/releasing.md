@@ -17,6 +17,9 @@ Work is merged into `develop`. `master` holds only released code.
 
 Merge the pull requests of steps 3 and 4 with a merge commit, not a squash.
 
+The rules of `master` and `develop` require green checks, but GitHub does not run them for a pull request that a workflow
+has opened. Close it and open it again: the checks then run in your name.
+
 All packages share one version, which is also the version in the root `package.json`. If publishing fails,
 re-run the workflow: published versions are skipped, and the tag is created last.
 
