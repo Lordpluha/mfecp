@@ -20,6 +20,7 @@ jobs:
       - run: pnpm build:packages
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:mutation
 
   install:
     runs-on: ubuntu-latest

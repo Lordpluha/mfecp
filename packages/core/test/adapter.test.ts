@@ -4,8 +4,9 @@ import { createHandlers, shallowEqual, splitProps } from '../src/index.js'
 it('treats only functions named on[A-Z] as handlers', () => {
   const onRate = () => {}
   const format = () => {}
-  expect(splitProps({ onRate, format, onSale: true, once: 1 })).toEqual({
-    props: { format, onSale: true, once: 1 },
+  const renderonX = () => {}
+  expect(splitProps({ onRate, format, renderonX, onSale: true, once: 1 })).toEqual({
+    props: { format, renderonX, onSale: true, once: 1 },
     handlers: { onRate },
   })
 })
@@ -13,6 +14,8 @@ it('treats only functions named on[A-Z] as handlers', () => {
 it('compares props by key and identity', () => {
   expect(shallowEqual({ a: 1 }, { a: 1 })).toBe(true)
   expect(shallowEqual({ a: undefined }, { b: undefined })).toBe(false)
+  expect(shallowEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false)
+  expect(shallowEqual({ a: 1, b: 2 }, { a: 1, b: 3 })).toBe(false)
   expect(shallowEqual({ a: {} }, { a: {} })).toBe(false)
 })
 

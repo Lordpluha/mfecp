@@ -13,6 +13,7 @@ Node 24 and pnpm (version in `package.json`). Run from the root.
 | `pnpm run setup` | Install, build the packages, download Chromium for the tests |
 | `pnpm build:packages` | Build `packages/*`. Examples and tests use the built output, so run it after every change there |
 | `pnpm typecheck`, `pnpm test` | Types of everything, unit tests of the packages |
+| `pnpm test:mutation` | Changes the code of `packages/core` and expects a unit test to fail. Below 95% it fails |
 | `pnpm e2e` | Browser tests in production mode. Needs `pnpm build` |
 | `pnpm e2e:dev` | The same against development servers, including HMR |
 | `pnpm test:install` | Installs the packed packages with npm, pnpm, Yarn and Bun |

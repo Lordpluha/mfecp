@@ -47,12 +47,13 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
   }
 
   const dispose = () => {
-    if (disposed) return
     disposed = true
     clearTimeout(timer)
     controller.abort()
-    if (instance) release(instance)
+    // Forgotten first: `unmount` may lead the host to dispose of the session again.
+    const mounted = instance
     instance = undefined
+    if (mounted) release(mounted)
   }
 
   const fail = (error: unknown) => {
@@ -102,7 +103,6 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
 
   return {
     update(next) {
-      if (disposed) return
       props = next
       try {
         instance?.update(next)

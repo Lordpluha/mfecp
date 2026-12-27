@@ -6,7 +6,9 @@ description: Check a change in the MFECP repository before calling it done. Use 
 # Verify a change
 
 1. `pnpm build:packages`. Examples run the built output; a skipped build tests the old code.
-2. `pnpm typecheck && pnpm test`.
+2. `pnpm typecheck && pnpm test`. After a change in `packages/core`, also `pnpm test:mutation`: each survivor is
+   behaviour that no unit test checks. Add a test for it, or remove the code if nothing needs it. Suppress a
+   mutant only with a reason.
 3. Pick the browser suites:
 
 | Changed | Suites |

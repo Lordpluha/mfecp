@@ -16,3 +16,5 @@ dist-server/
 .svelte-kit/
 examples/hosts/sveltekit/build/
 .claude/settings.local.json
+reports/
+.stryker-tmp/

@@ -32,6 +32,5 @@ Releases: [docs/releasing.md](docs/releasing.md).
 | Claude Code | `CLAUDE.md`, `.claude/settings.json` |
 | Gemini CLI | `.gemini/settings.json` |
 | Aider | `.aider.conf.yml` |
-| Copilot coding agent, environment | `.github/workflows/copilot-setup-steps.yml` |
 
 Skills live in `.agents/skills`. `.claude/skills` is a symbolic link to it.

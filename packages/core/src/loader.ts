@@ -23,6 +23,7 @@ export interface LoadOptions {
 export const DEFAULT_TIMEOUT_MS = 10_000
 
 // One comment covers both webpack and Turbopack: leave the import to the browser.
+// Stryker disable next-line ArrowFunction: only the browser tests can load a module over HTTP.
 const nativeImport = (url: string): Promise<unknown> => import(/* webpackIgnore: true */ /* @vite-ignore */ url)
 
 // Browsers hide the reason of a cross-origin failure from scripts, so name the usual one.

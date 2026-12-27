@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadRemoteComponent, PROTOCOL_VERSION } from '../src/index.js'
+import { loadManifest, loadRemoteComponent, MfecpError, PROTOCOL_VERSION } from '../src/index.js'
 
 const valid = {
   protocol: PROTOCOL_VERSION,
@@ -16,7 +16,10 @@ function load(body: unknown, name = 'A', importModule = vi.fn(async (_url: strin
   const manifest = `https://r${++id}.example/mfecp/manifest.json`
   return { result: loadRemoteComponent({ manifest, name }, { importModule }), importModule, manifest, fetchMock }
 }
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 
 describe('loadRemoteComponent', () => {
   it('resolves the entry against the manifest URL', async () => {
@@ -25,20 +28,83 @@ describe('loadRemoteComponent', () => {
     expect(importModule).toHaveBeenCalledWith(new URL('./a.js', manifest).href)
   })
 
+  it('asks for the manifest without credentials', async () => {
+    const { result, fetchMock, manifest } = load(valid)
+    await result
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(manifest, {
+      credentials: 'omit',
+      signal: expect.any(AbortSignal),
+    })
+  })
+
+  const component = (over: object) => ({ ...valid, components: { ...valid.components, B: { ...valid.components.A, ...over } } })
+
+  // The message is all a developer sees in the console, so it has to name the culprit.
   it.each([
-    ['PROTOCOL_UNSUPPORTED', { ...valid, protocol: '9.0' }, 'A'],
-    ['MANIFEST_INVALID', { ...valid, components: { A: {} } }, 'A'],
-    ['MANIFEST_INVALID', null, 'A'],
-    ['COMPONENT_UNKNOWN', valid, 'toString'],
-    ['ORIGIN_REFUSED', { ...valid, components: { A: { entry: 'https://evil.example/a.js', css: [] } } }, 'A'],
-  ])('rejects with %s', async (code, body, name) => {
+    ['PROTOCOL_UNSUPPORTED', 'uses protocol 9.0, this host supports 0.1', { ...valid, protocol: '9.0' }, 'A'],
+    ['MANIFEST_INVALID', 'is not an object', null, 'A'],
+    ['MANIFEST_INVALID', 'is not an object', [], 'A'],
+    ['MANIFEST_INVALID', 'does not match the manifest schema', { ...valid, name: 1 }, 'A'],
+    ['MANIFEST_INVALID', 'does not match', { ...valid, version: undefined }, 'A'],
+    ['MANIFEST_INVALID', 'does not match', { ...valid, components: [] }, 'A'],
+    ['MANIFEST_INVALID', 'does not match', { ...valid, components: { A: valid.components.A, B: null } }, 'A'],
+    ['MANIFEST_INVALID', 'does not match', component({ entry: 1 }), 'A'],
+    ['MANIFEST_INVALID', 'does not match', component({ css: 'a.css' }), 'A'],
+    ['MANIFEST_INVALID', 'does not match', component({ css: ['a.css', 1] }), 'A'],
+    ['MANIFEST_INVALID', 'does not match', component({ render: 1 }), 'A'],
+    ['COMPONENT_UNKNOWN', 'r does not expose "toString"', valid, 'toString'],
+    ['ORIGIN_REFUSED', 'https://evil.example/a.js is not on the origin of', component({ entry: 'https://evil.example/a.js' }), 'B'],
+    ['ORIGIN_REFUSED', 'https://evil.example/a.css', component({ css: ['https://evil.example/a.css'] }), 'B'],
+  ])('rejects with %s: %s', async (code, message, body, name) => {
     const { result, importModule } = load(body, name)
-    await expect(result).rejects.toMatchObject({ code })
+    await expect(result).rejects.toMatchObject({ code, message: expect.stringContaining(message) })
     expect(importModule).not.toHaveBeenCalled()
   })
 
-  it.each([[{}], [{ default: { protocol: PROTOCOL_VERSION } }]])('rejects an entry without the contract', async (bad) => {
-    await expect(load(valid, 'A', vi.fn(async () => bad)).result).rejects.toMatchObject({ code: 'ENTRY_INVALID' })
+  const exposed = { protocol: PROTOCOL_VERSION, meta: { name: 'A', events: [] }, mount() {} }
+  it.each([
+    ['ENTRY_INVALID', 'has no default export', {}],
+    ['ENTRY_INVALID', 'does not implement the component contract', { default: { ...exposed, mount: undefined } }],
+    ['ENTRY_INVALID', 'does not implement', { default: { ...exposed, meta: undefined } }],
+    ['ENTRY_INVALID', 'does not implement', { default: { ...exposed, meta: { name: 'A' } } }],
+    ['PROTOCOL_UNSUPPORTED', 'a.js uses protocol 9.0', { default: { ...exposed, protocol: '9.0' } }],
+  ])('rejects a module with %s: %s', async (code, message, bad) => {
+    const { result } = load(valid, 'A', vi.fn(async () => bad))
+    await expect(result).rejects.toMatchObject({ code, message: expect.stringContaining(message) })
+  })
+
+  it('names the module that cannot be imported, and keeps the cause', async () => {
+    const cause = new TypeError('Failed to fetch')
+    const { result, manifest } = load(valid, 'A', vi.fn(() => Promise.reject(cause)))
+    const error = await result.catch((reason: unknown) => reason)
+    expect(error).toBeInstanceOf(MfecpError)
+    expect(error).toMatchObject({ name: 'MfecpError', code: 'ENTRY_UNAVAILABLE', cause })
+    // Outside of a page there is no origin, so no advice about CORS.
+    expect((error as Error).message).toBe(`[ENTRY_UNAVAILABLE] cannot import ${new URL('./a.js', manifest).href}`)
+  })
+
+  it('does not trust the body of an HTTP error', async () => {
+    vi.stubGlobal('fetch', async () => Response.json(valid, { status: 503 }))
+    const manifest = 'https://http-error.example/manifest.json'
+    await expect(loadManifest(manifest)).rejects.toMatchObject({
+      code: 'MANIFEST_UNAVAILABLE',
+      message: `[MANIFEST_UNAVAILABLE] cannot load ${manifest}`,
+      cause: { message: 'HTTP 503' },
+    })
+  })
+
+  it('keeps a manifest for ten seconds on a server', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn(async () => Response.json(valid))
+    vi.stubGlobal('fetch', fetchMock)
+    const url = 'https://ttl.example/manifest.json'
+    await Promise.all([loadManifest(url), loadManifest(url)])
+    vi.advanceTimersByTime(9_999)
+    await loadManifest(url)
+    expect(fetchMock).toHaveBeenCalledOnce()
+    vi.advanceTimersByTime(1)
+    await loadManifest(url)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('fetches again after a failure', async () => {

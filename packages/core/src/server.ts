@@ -74,8 +74,7 @@ export function createRenderHandler(
     if (request.method !== 'POST') return json(405, { error: 'Use POST' })
     // Compared encoded, so that a malformed path is simply unknown.
     const segment = new URL(request.url).pathname.split('/').pop()
-    const name = Object.keys(components).find((key) => encodeURIComponent(key) === segment)
-    const component = name === undefined ? undefined : components[name]
+    const [name, component] = Object.entries(components).find(([key]) => encodeURIComponent(key) === segment) ?? []
     if (!component) return json(404, { error: 'Unknown component' })
     if (!('render' in component)) {
       console.error(new Error(`mfecp: ${name} resolved to its browser build, which cannot render`))
