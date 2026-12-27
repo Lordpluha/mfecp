@@ -2,22 +2,24 @@ import {
   type AnyProps,
   type Contract,
   createSession,
+  createTarget,
   type EventHandlers,
   handlerName,
   type LoadOptions,
   loadRemoteComponent,
   type MfecpError,
   type RemoteReference,
+  type ServerRendered,
   type Session,
   shallowEqual,
   splitProps,
 } from '@lordpluha/mfecp-core'
 import { camelize, defineComponent, Fragment, h, onBeforeUnmount, onMounted, onUpdated, shallowRef, type VNode } from 'vue'
 
-export type { EventHandlers } from '@lordpluha/mfecp-core'
+export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
-  /** Shown on the server and until the remote has rendered. */
+  /** Shown until the remote has rendered, unless `ssr` is given. */
   fallback?: () => VNode[]
   /** Shown when the remote fails to load, mount or render. */
   errorFallback?: (scope: { error: MfecpError; retry: () => void }) => VNode[]
@@ -25,7 +27,11 @@ export interface RemoteSlots {
 
 /** A Vue component with the props, events and slots of contract `C`. */
 export type RemoteVueComponent<C extends Contract> = new () => {
-  $props: C['props'] & EventHandlers<C>
+  $props: C['props'] &
+    EventHandlers<C> & {
+      /** Result of `renderRemoteComponent`. Read once, during setup. */
+      ssr?: ServerRendered
+    }
   $slots: RemoteSlots
 }
 
@@ -33,7 +39,7 @@ type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpEr
 
 /** Contract props arrive as attributes, because their names are not known at runtime. */
 function readAttrs(attrs: AnyProps) {
-  const { class: className, style, ...rest } = attrs
+  const { class: className, style, ssr: _ssr, ...rest } = attrs
   const all: AnyProps = {}
   for (const [key, value] of Object.entries(rest)) {
     // Two listeners for one event, for example from `v-bind` and a template, arrive as an array.
@@ -45,7 +51,7 @@ function readAttrs(attrs: AnyProps) {
 
 /**
  * Turns a remote component into a Vue component with typed props and events.
- * Call it at module scope. The server renders the `fallback` slot.
+ * Call it at module scope. The server renders `ssr` if given, and the `fallback` slot otherwise.
  */
 export function createRemoteComponent<C extends Contract>(
   reference: RemoteReference,
@@ -56,18 +62,19 @@ export function createRemoteComponent<C extends Contract>(
     inheritAttrs: false,
     setup(_props, { attrs, slots }) {
       const host = shallowRef<HTMLElement>()
-      const status = shallowRef<Status>({ state: 'loading' })
+      const rendered = attrs.ssr as ServerRendered<C> | undefined
+      const status = shallowRef<Status>({ state: rendered ? 'ready' : 'loading' })
       let latest = readAttrs(attrs)
       let session: Session<C> | undefined
       let target: HTMLElement | undefined
 
-      const start = () => {
-        status.value = { state: 'loading' }
-        target = document.createElement('div')
-        host.value?.append(target)
+      const start = (ssr?: ServerRendered<C>) => {
+        if (!host.value) return
+        target = createTarget(host.value, ssr)
         session = createSession<C>({
           target,
           props: latest.props as C['props'],
+          ssr,
           load: () => loadRemoteComponent<C>(reference, options),
           timeoutMs: options.timeoutMs,
           onReady: () => {
@@ -88,10 +95,11 @@ export function createRemoteComponent<C extends Contract>(
       }
       const retry = () => {
         stop()
+        status.value = { state: 'loading' }
         start()
       }
 
-      onMounted(start)
+      onMounted(() => start(rendered))
       onBeforeUnmount(stop)
       onUpdated(() => {
         const next = readAttrs(attrs)
@@ -110,6 +118,7 @@ export function createRemoteComponent<C extends Contract>(
             ref: host,
             'data-mfecp': reference.name,
             hidden: current.state !== 'ready',
+            ...(rendered && { innerHTML: rendered.markup }),
           }),
         ])
       }

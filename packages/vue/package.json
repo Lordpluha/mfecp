@@ -16,7 +16,12 @@
     },
     "./remote": {
       "types": "./dist/remote.d.ts",
-      "default": "./dist/remote.js"
+      "browser": "./dist/remote.js",
+      "default": "./dist/remote.server.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
     }
   },
   "files": [

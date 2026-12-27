@@ -17,8 +17,12 @@
     },
     "./remote": {
       "types": "./dist/types/remote.d.ts",
-      "svelte": "./dist/src/remote.js",
-      "default": "./dist/src/remote.js"
+      "browser": "./dist/src/remote.js",
+      "default": "./dist/src/remote.server.js"
+    },
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "default": "./dist/src/server.js"
     }
   },
   "files": [

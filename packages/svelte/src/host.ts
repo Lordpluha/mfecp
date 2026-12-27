@@ -5,14 +5,17 @@ import type {
   LoadOptions,
   MfecpError,
   RemoteReference,
+  ServerRendered,
 } from '@lordpluha/mfecp-core'
 import type { Component, ComponentInternals, Snippet } from 'svelte'
 import Remote from './Remote.svelte'
 
-export type { EventHandlers } from '@lordpluha/mfecp-core'
+export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSnippets {
-  /** Shown on the server and until the remote has rendered. */
+  /** Result of `renderRemoteComponent`. Read once, on creation. */
+  ssr?: ServerRendered
+  /** Shown until the remote has rendered, unless `ssr` is given. */
   fallback?: Snippet
   /** Shown when the remote fails to load, mount or render. */
   errorFallback?: Snippet<[error: MfecpError, retry: () => void]>
@@ -27,7 +30,7 @@ export type RemoteProps<C extends Contract> = C['props'] &
 
 /**
  * Turns a remote component into a Svelte component with typed props and event handlers.
- * Call it at module scope. The server renders the `fallback` snippet.
+ * Call it at module scope. The server renders `ssr` if given, and the `fallback` snippet otherwise.
  */
 export function createRemoteComponent<C extends Contract>(
   reference: RemoteReference,

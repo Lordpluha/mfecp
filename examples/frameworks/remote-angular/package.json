@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 4231 --strictPort",
-    "build": "vite build",
-    "start": "vite preview --port 4231 --strictPort",
+    "build": "vite build && vite build --ssr virtual:mfecp-server --outDir dist-server",
+    "start": "node ../serve-remote.ts 4231",
     "typecheck": "ngc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -15,7 +15,8 @@
     "@angular/core": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
     "rxjs": "^7.8.2",
-    "tslib": "^2.8.1"
+    "tslib": "^2.8.1",
+    "@angular/platform-server": "^22.3.4"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "^3.2.1",

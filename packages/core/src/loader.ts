@@ -56,13 +56,17 @@ export function parseManifest(value: unknown, url: string): Manifest {
         isRecord(item) &&
         typeof item.entry === 'string' &&
         Array.isArray(item.css) &&
-        item.css.every((href) => typeof href === 'string'),
+        item.css.every((href) => typeof href === 'string') &&
+        (item.render === undefined || typeof item.render === 'string'),
     )
   if (!valid) throw new MfecpError('MANIFEST_INVALID', `${url} does not match the manifest schema`)
   return value as unknown as Manifest
 }
 
-const manifests = new Map<string, Promise<Manifest>>()
+const manifests = new Map<string, { manifest: Promise<Manifest>; expires: number }>()
+
+// A page keeps one version of a remote for its lifetime. A server lives through many deployments.
+const SERVER_TTL_MS = 10_000
 
 async function fetchManifest(url: string, timeoutMs: number): Promise<Manifest> {
   let body: unknown
@@ -80,17 +84,17 @@ async function fetchManifest(url: string, timeoutMs: number): Promise<Manifest> 
   return parseManifest(body, url)
 }
 
-/** Loads a manifest once per page. Failures are not cached, so a retry fetches again. */
+/** Loads a manifest once per page, or every few seconds on a server. Failures are not cached, so a retry fetches again. */
 export function loadManifest(url: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<Manifest> {
   const cached = manifests.get(url)
-  if (cached) return cached
+  if (cached && cached.expires > Date.now()) return cached.manifest
   const pending = fetchManifest(url, timeoutMs)
-  manifests.set(url, pending)
+  manifests.set(url, { manifest: pending, expires: typeof window === 'undefined' ? Date.now() + SERVER_TTL_MS : Infinity })
   pending.catch(() => manifests.delete(url))
   return pending
 }
 
-function resolveAsset(href: string, manifestUrl: string): string {
+export function resolveAsset(href: string, manifestUrl: string): string {
   const url = new URL(href, manifestUrl)
   if (url.origin !== new URL(manifestUrl).origin)
     throw new MfecpError('ORIGIN_REFUSED', `${url.href} is not on the origin of ${manifestUrl}`)
@@ -128,16 +132,22 @@ function assertRemoteComponent(module: unknown, url: string): RemoteComponent {
   return component as unknown as RemoteComponent
 }
 
+export async function findComponent(
+  { manifest: url, name }: RemoteReference,
+  timeoutMs: number,
+): Promise<ManifestComponent> {
+  const manifest = await loadManifest(url, timeoutMs)
+  const item = Object.hasOwn(manifest.components, name) ? manifest.components[name] : undefined
+  if (!item) throw new MfecpError('COMPONENT_UNKNOWN', `${manifest.name} does not expose "${name}"`)
+  return item
+}
+
 export async function loadRemoteComponent<C extends Contract>(
-  { manifest: manifestUrl, name }: RemoteReference,
+  reference: RemoteReference,
   { timeoutMs = DEFAULT_TIMEOUT_MS, importModule = nativeImport }: LoadOptions = {},
 ): Promise<RemoteComponent<C>> {
-  const manifest = await loadManifest(manifestUrl, timeoutMs)
-  const item: ManifestComponent | undefined = Object.hasOwn(manifest.components, name)
-    ? manifest.components[name]
-    : undefined
-  if (!item) throw new MfecpError('COMPONENT_UNKNOWN', `${manifest.name} does not expose "${name}"`)
-
+  const item = await findComponent(reference, timeoutMs)
+  const manifestUrl = reference.manifest
   const entry = resolveAsset(item.entry, manifestUrl)
   const css = item.css.map((href) => resolveAsset(href, manifestUrl))
   const [module] = await Promise.all([

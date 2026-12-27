@@ -16,7 +16,12 @@
     },
     "./remote": {
       "types": "./dist/remote.d.ts",
-      "default": "./dist/remote.js"
+      "browser": "./dist/remote.js",
+      "default": "./dist/remote.server.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
     }
   },
   "files": [
@@ -37,7 +42,8 @@
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@angular/platform-browser": "^22.0.0"
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/platform-server": "^22.0.0"
   },
   "devDependencies": {
     "@angular/common": "^22.3.4",
@@ -46,7 +52,13 @@
     "@angular/core": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
     "rxjs": "^7.8.2",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@angular/platform-server": "^22.3.4"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "peerDependenciesMeta": {
+    "@angular/platform-server": {
+      "optional": true
+    }
+  }
 }

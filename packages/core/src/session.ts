@@ -1,10 +1,14 @@
+import { shallowEqual } from './adapter.js'
 import type { Contract, Instance, RemoteComponent } from './contract.js'
 import { MfecpError, toMfecpError } from './errors.js'
 import { DEFAULT_TIMEOUT_MS } from './loader.js'
+import type { ServerRendered } from './ssr.js'
 
 export interface SessionOptions<C extends Contract> {
   target: HTMLElement
   props: C['props']
+  /** Given when `target` holds server-rendered HTML. */
+  ssr?: ServerRendered<C>
   load: () => Promise<RemoteComponent<C>>
   onEvent: (event: string, payload: unknown) => void
   onReady?: () => void
@@ -26,7 +30,7 @@ export interface Session<C extends Contract> {
  * - `unmount` runs at most once, and nothing is delivered to the host after disposal.
  */
 export function createSession<C extends Contract>(options: SessionOptions<C>): Session<C> {
-  const { target, load, onEvent, onReady, onError, timeoutMs = DEFAULT_TIMEOUT_MS } = options
+  const { target, ssr, load, onEvent, onReady, onError, timeoutMs = DEFAULT_TIMEOUT_MS } = options
   const controller = new AbortController()
   let props = options.props
   let instance: Instance<C> | undefined
@@ -65,9 +69,18 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
   const start = async () => {
     const component = await load()
     if (disposed) return
-    const initial = props
-    const mounted = await component.mount(target, {
+    // Hydration has to start from the props the server used.
+    const initial = ssr ? ssr.props : props
+    const hydrates = ssr && component.meta.hydrates
+    // Without hydration, the server's HTML stays visible until its replacement is complete.
+    const replacement = ssr && !hydrates ? document.createElement('div') : undefined
+    if (replacement) {
+      replacement.hidden = true
+      target.append(replacement)
+    }
+    const mounted = await component.mount(replacement ?? target, {
       props: initial,
+      ...(hydrates && { hydrateId: ssr.id }),
       emit: (event, payload) => {
         if (!disposed) onEvent(event, payload)
       },
@@ -77,7 +90,11 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
     if (disposed) return release(mounted)
     clearTimeout(timer)
     instance = mounted
-    if (props !== initial) mounted.update(props)
+    if (replacement) {
+      target.replaceChildren(replacement)
+      replacement.hidden = false
+    }
+    if (!shallowEqual(props as Record<string, unknown>, initial as Record<string, unknown>)) mounted.update(props)
     if (!disposed) onReady?.()
   }
   start().catch(fail)

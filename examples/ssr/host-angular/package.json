@@ -1,0 +1,30 @@
+{
+  "name": "@poc/ssr-angular",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ng serve --port 4340",
+    "build": "ng build",
+    "start": "PORT=4340 node dist/server/server.mjs",
+    "typecheck": "ngc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-angular": "workspace:*",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-server": "^22.3.4",
+    "@angular/ssr": "^22.3.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@poc/contract": "workspace:*",
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.3"
+  }
+}

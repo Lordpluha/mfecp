@@ -7,7 +7,7 @@ import {
   PROTOCOL_VERSION,
   type RemoteComponent,
 } from '@lordpluha/mfecp-core'
-import { type Component, flushSync, mount, unmount } from 'svelte'
+import { type Component, flushSync, hydrate, mount, unmount } from 'svelte'
 import Root from './Root.svelte'
 
 export type { ContractProps, EventHandlers } from '@lordpluha/mfecp-core'
@@ -26,10 +26,10 @@ export function exposeSvelte<C extends Contract>(
   const eventNames = Object.keys(events) as Array<keyof C['events'] & string>
   return {
     protocol: PROTOCOL_VERSION,
-    meta: { name, events: eventNames },
-    mount(target, { props, emit, onError }) {
+    meta: { name, events: eventNames, hydrates: true },
+    mount(target, { props, emit, onError, hydrateId }) {
       let update: (props: AnyProps) => void = () => {}
-      const root = mount(Root, {
+      const root = (hydrateId ? hydrate : mount)(Root, {
         target,
         props: {
           component,

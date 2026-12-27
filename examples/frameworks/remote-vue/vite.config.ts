@@ -11,6 +11,8 @@ export default defineConfig({
       name: 'reviews-vue',
       version: '0.1.0',
       exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts' },
+      server: '/api/mfecp',
+      origin: 'http://localhost:4211',
     }),
   ],
 })

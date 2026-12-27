@@ -1,6 +1,9 @@
+import { once } from 'node:events'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { posix, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { type Manifest, PROTOCOL_VERSION } from '@lordpluha/mfecp-core'
-import { defaultAllowedOrigins, type Plugin, type Rolldown, type UserConfig } from 'vite'
+import { defaultAllowedOrigins, type Plugin, type ResolvedConfig, type Rolldown, type UserConfig } from 'vite'
 
 export interface MfecpOptions {
   /** Remote name, used in the manifest and in error messages. */
@@ -14,43 +17,107 @@ export interface MfecpOptions {
    * It does not configure your production server: see `docs/guides/cors.md`.
    */
   hosts?: string[]
+  /**
+   * Path of the render endpoint, such as `/api/mfecp`. Turns on server rendering for hosts that ask for
+   * it. In development `mfecp` answers there itself; in production you mount `virtual:mfecp-server`.
+   */
+  server?: string
+  /**
+   * Public origin of this remote, such as `https://reviews.example.com`. Builds with `server` need it
+   * for the image URLs in server-rendered HTML.
+   */
+  origin?: string
   /** Public base path of the app, for `mfecpBuild` only. The other plugins read Vite's `base`. */
   base?: string
 }
 
 const ASSETS = 'virtual:mfecp-assets'
+const SERVER = 'virtual:mfecp-server'
+const CORE_SERVER = fileURLToPath(import.meta.resolve('@lordpluha/mfecp-core/server'))
 const MANIFEST = 'manifest.json'
 const DEV_BASE = '/mfecp/'
 const VIRTUAL = 'virtual:mfecp/'
 const PREAMBLE = `${VIRTUAL}react-refresh`
 
-const createManifest = ({ name, version }: MfecpOptions, components: Manifest['components']) =>
-  JSON.stringify({ protocol: PROTOCOL_VERSION, name, version, components } satisfies Manifest, null, 2)
+function createManifest({ name, version, server }: MfecpOptions, components: Manifest['components']) {
+  const items = Object.entries(components).map(([key, item]) => [
+    key,
+    server ? { ...item, render: joinUrl('/', server, encodeURIComponent(key)) } : item,
+  ])
+  const manifest: Manifest = { protocol: PROTOCOL_VERSION, name, version, components: Object.fromEntries(items) }
+  return JSON.stringify(manifest, null, 2)
+}
+
+/** Runs a Fetch API handler for a request of Vite's Node server. */
+async function respond(handler: (request: Request) => Promise<Response>, request: IncomingMessage, response: ServerResponse) {
+  const chunks: Buffer[] = []
+  request.on('data', (chunk: Buffer) => chunks.push(chunk))
+  await once(request, 'end')
+  const result = await handler(
+    new Request(new URL(request.url ?? '/', 'http://localhost'), {
+      method: request.method,
+      headers: { 'content-type': 'application/json' },
+      ...(request.method === 'POST' && { body: Buffer.concat(chunks) }),
+    }),
+  )
+  response.writeHead(result.status, Object.fromEntries(result.headers))
+  response.end(await result.text())
+}
+
+const joinUrl = (...parts: string[]) => parts.join('/').replace(/(?<!:)\/{2,}/g, '/')
 
 /**
- * Provides `publicUrl` from `virtual:mfecp-assets`: the URL of a file in `public/` on the remote's own
- * origin. A plain `/logo.svg` in markup would point at the host page.
+ * What every mode needs: `virtual:mfecp-assets`, `virtual:mfecp-server`, and absolute asset URLs in
+ * server-rendered HTML, because that HTML is inserted into pages of another origin.
  */
-function mfecpAssets(publicBase?: string): Plugin {
+function mfecpShared(options: MfecpOptions, publicBase?: string): Plugin {
   const RELATIVE_ROOT = '__MFECP_RELATIVE_ROOT__'
-  let base = '/'
+  let config: ResolvedConfig
   return {
-    name: 'mfecp:assets',
-    configResolved(config) {
-      base = publicBase ?? config.base
+    name: 'mfecp:shared',
+    config(user, { command }) {
+      if (command === 'build' && options.server && !options.origin)
+        throw new Error('mfecp: `server` needs `origin`, the public origin of this remote, such as https://reviews.example.com')
+      if (command !== 'build' || !options.origin || user.experimental?.renderBuiltUrl) return
+      const base = user.base ?? '/'
+      return {
+        experimental: {
+          renderBuiltUrl: (file, { ssr }) => (ssr ? joinUrl(options.origin!, base, file) : undefined),
+        },
+      }
     },
-    resolveId: (id) => (id === ASSETS ? `\0${ASSETS}` : undefined),
+    configResolved(resolved) {
+      config = resolved
+    },
+    resolveId(id) {
+      if (id === ASSETS) return `\0${ASSETS}`
+      // `vite build --ssr virtual:mfecp-server` arrives as a path below the root.
+      if (id === SERVER || id === resolve(config.root, SERVER)) return `\0${SERVER}`
+    },
     load(id) {
+      if (id === `\0${SERVER}`) {
+        const names = Object.keys(options.exposes)
+        // Absolute: a strict package manager does not let the app import our dependencies.
+        return `import { createRenderHandler } from ${JSON.stringify(CORE_SERVER)}
+${names.map((name, index) => `import c${index} from ${JSON.stringify(resolve(config.root, options.exposes[name]!))}`).join('\n')}
+export const handler = createRenderHandler({ ${names.map((name, index) => `${JSON.stringify(name)}: c${index}`).join(', ')} })
+export default handler`
+      }
       if (id !== `\0${ASSETS}`) return
+      const base = publicBase ?? config.base
       // With a relative base, only the finished chunk knows how far it is from the root.
       const relative = base === '' || base === './'
-      return `const base = ${JSON.stringify(relative ? RELATIVE_ROOT : base)}
+      const root = JSON.stringify(relative ? RELATIVE_ROOT : base)
+      const origin = options.origin ?? config.server.origin
+      const absolute = Boolean(options.server && origin)
+      // `base` is a variable, because Vite rewrites `new URL('literal', import.meta.url)`.
+      return `const base = ${root}
+const toFile = (path) => path.replace(/^\\/+/, '')
 export function publicUrl(path) {
-  const file = path.replace(/^\\/+/, '')
-  if (import.meta.env.SSR) return ${relative ? "'./'" : 'base'} + file
-  const url = new URL(file, new URL(base, import.meta.url))
+  if (import.meta.env.SSR) return ${absolute ? JSON.stringify(joinUrl(origin!, relative ? '/' : base, '/')) : relative ? "'./'" : 'base'} + toFile(path)
+  const url = new URL(toFile(path), new URL(base, import.meta.url))
   // On the remote's own pages this matches what the server rendered.
-  return url.origin === location.origin ? url.pathname + url.search + url.hash : url.href
+  return ${absolute ? 'false' : 'url.origin === location.origin'} ? url.pathname + url.search + url.hash : url.href
 }`
     },
     renderChunk(code, chunk) {
@@ -95,8 +162,23 @@ export function mfecp(options: MfecpOptions): Plugin[] {
   return [
     ...mfecpDev(options),
     {
+      name: 'mfecp:dev-server',
+      apply: 'serve',
+      configureServer(server) {
+        if (!options.server) return
+        server.middlewares.use(joinUrl('/', options.server), async (request, response, next) => {
+          try {
+            const { handler } = await server.ssrLoadModule(SERVER)
+            await respond(handler, request, response)
+          } catch (error) {
+            next(error)
+          }
+        })
+      },
+    },
+    {
       name: 'mfecp:app-build',
-      apply: 'build',
+      apply: (_config, { command, isSsrBuild }) => command === 'build' && !isSsrBuild,
       config(config: UserConfig) {
         const root = resolve(config.root ?? '.')
         const input = config.build?.rolldownOptions?.input ?? config.build?.rollupOptions?.input
@@ -113,9 +195,11 @@ export function mfecp(options: MfecpOptions): Plugin[] {
             },
           },
           // With `base: '/'`, images and lazy chunks used from JS would resolve against the host's origin.
-          experimental: config.experimental?.renderBuiltUrl
-            ? {}
-            : { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },
+          experimental: {
+            renderBuiltUrl: (file, context) =>
+              config.experimental?.renderBuiltUrl?.(file, context) ??
+              (context.hostType === 'js' ? { relative: true } : undefined),
+          },
         } satisfies UserConfig
       },
       generateBundle(_output, bundle) {
@@ -153,7 +237,7 @@ export function mfecpBuild(options: MfecpOptions): Plugin[] {
       this.emitFile({ type: 'asset', fileName: MANIFEST, source: createManifest(options, components) })
     },
   }
-  return [mfecpAssets(options.base ?? '/'), build]
+  return [mfecpShared(options, options.base ?? '/'), build]
 }
 
 /**
@@ -220,5 +304,5 @@ window.$RefreshSig$ ??= () => (type) => type`
       })
     },
   }
-  return [mfecpAssets(), dev]
+  return [mfecpShared(options), dev]
 }

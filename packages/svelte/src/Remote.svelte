@@ -4,11 +4,13 @@
     type AnyProps,
     type Contract,
     createSession,
+    createTarget,
     handlerName,
     type LoadOptions,
     loadRemoteComponent,
     type MfecpError,
     type RemoteReference,
+    type ServerRendered,
     type Session,
     shallowEqual,
     splitProps,
@@ -22,7 +24,7 @@
     all: AnyProps
   }
 
-  const SNIPPETS = { fallback: true, errorFallback: true }
+  const OWN = { ssr: true, fallback: true, errorFallback: true }
 
   type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpError }
 
@@ -32,12 +34,15 @@
   const errorFallback = $derived(all.errorFallback as Snippet<[MfecpError, () => void]> | undefined)
   const input = $derived.by(() => {
     // The compiler adds keys of its own, such as `$$slots`.
-    const own = Object.entries(all).filter(([key]) => !key.startsWith('$$') && !(key in SNIPPETS))
-    return splitProps(Object.fromEntries(own))
+    const passed = Object.entries(all).filter(([key]) => !key.startsWith('$$') && !(key in OWN))
+    return splitProps(Object.fromEntries(passed))
   })
 
   let host: HTMLElement
-  let status = $state.raw<Status>({ state: 'loading' })
+  // svelte-ignore state_referenced_locally
+  const rendered = all.ssr as ServerRendered | undefined
+  let pending = rendered
+  let status = $state.raw<Status>({ state: rendered ? 'ready' : 'loading' })
   let attempt = $state(0)
   let session: Session<Contract> | undefined
   let sent: AnyProps = {}
@@ -52,11 +57,13 @@
 
   $effect(() => {
     attempt
-    const target = document.createElement('div')
-    host.append(target)
+    const ssr = pending
+    pending = undefined
+    const target = createTarget(host, ssr)
     const current = createSession<Contract>({
       target,
       props: sent,
+      ssr,
       load: () => loadRemoteComponent(reference, options),
       timeoutMs: options.timeoutMs,
       onReady: () => {
@@ -89,4 +96,6 @@
 {:else if status.state === 'failed'}
   {@render errorFallback?.(status.error, retry)}
 {/if}
-<div bind:this={host} data-mfecp={reference.name} hidden={status.state !== 'ready'}></div>
+<div bind:this={host} data-mfecp={reference.name} hidden={status.state !== 'ready'}>
+  {#if rendered}{@html rendered.markup}{/if}
+</div>

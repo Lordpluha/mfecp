@@ -2,12 +2,14 @@ import {
   type AnyProps,
   type Contract,
   createSession,
+  createTarget,
   type EventHandlers,
   handlerName,
   type LoadOptions,
   loadRemoteComponent,
   type MfecpError,
   type RemoteReference,
+  type ServerRendered,
   type Session,
   shallowEqual,
 } from '@lordpluha/mfecp-core'
@@ -16,16 +18,19 @@ import {
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   contentChild,
   type ElementRef,
+  inject,
   input,
   signal,
   type TemplateRef,
   untracked,
   viewChild,
 } from '@angular/core'
+import { DomSanitizer } from '@angular/platform-browser'
 
-export type { EventHandlers } from '@lordpluha/mfecp-core'
+export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
 
 declare const contract: unique symbol
 
@@ -63,7 +68,7 @@ type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpEr
   styles: ':host { display: block }',
   template: `
     @let current = status();
-    @if (current.state === 'loading') {
+    @if (current.state === 'loading' && !markup()) {
       <ng-container [ngTemplateOutlet]="fallback() ?? null" />
     } @else if (current.state === 'failed') {
       <ng-container
@@ -71,7 +76,12 @@ type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpEr
         [ngTemplateOutletContext]="{ $implicit: current.error, retry }"
       />
     }
-    <div #host [attr.data-mfecp]="remote().reference.name" [hidden]="current.state !== 'ready'"></div>
+    <div
+      #host
+      [attr.data-mfecp]="remote().reference.name"
+      [hidden]="current.state !== 'ready' && !(current.state === 'loading' && markup())"
+      [innerHTML]="markup()"
+    ></div>
   `,
 })
 export class MfecpRemote<C extends Contract> {
@@ -80,6 +90,15 @@ export class MfecpRemote<C extends Contract> {
   /** Event handlers: `{ onRate: ... }` for the event `rate`. */
   readonly on = input<EventHandlers<C>>({})
 
+  /** Result of `renderRemoteComponent`. Used for the first mount only. */
+  readonly ssr = input<ServerRendered | undefined>()
+
+  private readonly sanitizer = inject(DomSanitizer)
+  // This HTML comes from the remote, whose code gets to run on the page anyway.
+  protected readonly markup = computed(() => {
+    const ssr = this.ssr()
+    return ssr && this.attempt() === 0 ? this.sanitizer.bypassSecurityTrustHtml(ssr.markup) : null
+  })
   protected readonly fallback = contentChild<TemplateRef<unknown>>('fallback')
   protected readonly errorFallback = contentChild<TemplateRef<unknown>>('errorFallback')
   protected readonly status = signal<Status>({ state: 'loading' })
@@ -94,7 +113,7 @@ export class MfecpRemote<C extends Contract> {
   }
 
   constructor() {
-    // Render effects run only in the browser, so the server renders the fallback.
+    // Render effects run only in the browser, so the server renders `ssr` or the fallback.
     afterRenderEffect(() => {
       const props = this.props() as AnyProps
       // An object literal in a template is a new object whenever one of its values changes.
@@ -104,13 +123,13 @@ export class MfecpRemote<C extends Contract> {
     })
 
     afterRenderEffect((onCleanup) => {
-      this.attempt()
+      const ssr = this.attempt() === 0 ? (untracked(this.ssr) as ServerRendered<C> | undefined) : undefined
       const { reference, options } = this.remote()
-      const target = document.createElement('div')
-      this.host().nativeElement.append(target)
+      const target = createTarget(this.host().nativeElement, ssr)
       const session = createSession<C>({
         target,
         props: this.sent as C['props'],
+        ssr,
         load: () => loadRemoteComponent<C>(reference, options),
         timeoutMs: options.timeoutMs,
         onReady: () => this.status.set({ state: 'ready' }),

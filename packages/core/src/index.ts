@@ -1,4 +1,5 @@
 export * from './adapter.js'
+export { createTarget, type ServerRendered } from './ssr.js'
 export * from './contract.js'
 export * from './errors.js'
 export * from './loader.js'
