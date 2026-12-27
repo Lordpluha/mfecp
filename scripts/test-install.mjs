@@ -79,26 +79,37 @@ console.log(react(reference), vue(reference), svelte(reference))
 import { h } from 'vue'
 export default exposeVue({ props: ['text'], render() { return h('b', this.text) } }, { name: 'Card', events: {} })
 `,
+  'Badge.svelte': `<script>let { text } = $props()</script>
+<i>{text}</i>
+`,
+  'badge.js': `import { exposeSvelte } from '@lordpluha/mfecp-svelte/remote'
+import Badge from './Badge.svelte'
+export default exposeSvelte(Badge, { name: 'Badge', events: {} })
+`,
   'vite.config.js': `import { mfecp } from '@lordpluha/mfecp-vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 export default {
-  plugins: [svelte(), mfecp({ name: 'app', version: '1.0.0', exposes: { Card: './card.js' }, server: '/api/mfecp', origin: 'https://app.example.com' })],
+  plugins: [svelte(), mfecp({ name: 'app', version: '1.0.0', exposes: { Card: './card.js', Badge: './badge.js' }, server: '/api/mfecp', origin: 'https://app.example.com' })],
 }
 `,
   // One process for all steps, because Plug'n'Play replaces Node's resolution.
-  'check.js': `import { readFile, readdir } from 'node:fs/promises'
-import { build } from 'vite'
+  'check.js': `import { readdir } from 'node:fs/promises'
+import { build, createServer } from 'vite'
 await build({ logLevel: 'warn' })
 await build({ logLevel: 'warn', build: { ssr: 'virtual:mfecp-server', outDir: 'server' } })
-const manifest = JSON.parse(await readFile('dist/mfecp/manifest.json', 'utf8'))
 const [file] = (await readdir('server')).filter((name) => name.endsWith('.js'))
 const { handler } = await import(new URL('server/' + file, import.meta.url))
-const response = await handler(new Request('http://localhost' + manifest.components.Card.render, {
-  method: 'POST',
-  body: JSON.stringify({ protocol: manifest.protocol, id: 'x', props: { text: 'It works' } }),
-}))
-const { html } = await response.json()
-if (html !== '<b>It works</b>') throw new Error('unexpected HTML: ' + html)
+const dev = await createServer({ logLevel: 'warn', server: { port: 0 } })
+await dev.listen()
+const devOrigin = 'http://localhost:' + dev.httpServer.address().port
+for (const [mode, send] of [['build', handler], ['dev', (request) => fetch(request)]])
+  for (const [name, tag] of [['Card', 'b'], ['Badge', 'i']]) {
+    const body = JSON.stringify({ protocol: '0.1', id: 'x', props: { text: 'It works' } })
+    const response = await send(new Request(devOrigin + '/api/mfecp/' + name, { method: 'POST', body }))
+    const { html } = await response.json()
+    if (!html?.includes('<' + tag + '>It works</' + tag + '>')) throw new Error(mode + ', ' + name + ': unexpected HTML ' + html)
+  }
+await dev.close()
 await import('@lordpluha/mfecp-react/server')
 `,
 }
@@ -145,5 +156,7 @@ const results = await Promise.all(
   }),
 )
 server.close()
-await rm(work, { recursive: true, force: true })
+// Set KEEP=1 to look at the projects afterwards.
+if (process.env.KEEP) console.log(work)
+else await rm(work, { recursive: true, force: true })
 process.exitCode = results.every(Boolean) ? 0 : 1

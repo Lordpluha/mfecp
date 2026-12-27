@@ -51,7 +51,7 @@ variable `GITHUB_PACKAGES_TOKEN` from the example above.
 Replace `react` with `vue`, `svelte` or `angular` as needed.
 
 `pnpm test:install` in this repository installs the packages with npm, pnpm, Yarn 1, Yarn 4 (Plug'n'Play)
-and Bun, then builds a remote and renders it. It covers the React, Vue, Svelte and Vite packages, and uses
+and Bun, then builds a remote and renders it. It covers the React, Vue, Svelte and Vite packages but not Angular, and uses
 a local registry without a token.
 
 ## A fresh release is not found
