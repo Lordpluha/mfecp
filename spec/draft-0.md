@@ -96,6 +96,9 @@ An adapter for remotes MUST:
 - report errors of the framework that occur after `mount` through `onError`;
 - list every event in `meta.events`, and set `meta.hydrates` only if `mount` can take over the output of `render`.
 
+The rules for hosts and remotes that can be observed from outside are tested in
+`examples/e2e/conformance.csr.spec.ts`, one side at a time.
+
 ## Data
 
 - Props are passed by reference in one JavaScript realm. The remote MUST NOT mutate them.
