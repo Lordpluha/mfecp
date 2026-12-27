@@ -179,6 +179,11 @@ export function mfecp(options: MfecpOptions): Plugin[] {
       apply: 'serve',
       configureServer(server) {
         if (!options.server) return
+        // Compile now. The first render would otherwise take longer than a host is willing to wait.
+        server.httpServer?.once('listening', () => {
+          // An error is reported by the first request.
+          server.ssrLoadModule(SERVER).catch(() => {})
+        })
         server.middlewares.use(joinUrl('/', options.server), async (request, response, next) => {
           try {
             const { handler } = await server.ssrLoadModule(SERVER)
