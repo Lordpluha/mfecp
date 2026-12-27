@@ -23,7 +23,7 @@ ReviewCard: props.product was removed
 />
 ```
 
-> **Status: proof of concept.** Packages are private and every API may change.
+> **Status: proof of concept.** Every API may change.
 
 ## When to use it
 
@@ -71,7 +71,7 @@ without server rendering for hosts). See the [examples](examples).
 
 ## Install
 
-The packages are in a private registry, GitHub Packages. Once per project, add this line to `.npmrc`:
+The packages are public, but on GitHub Packages, which wants a token even for public ones. Once per project, add this line to `.npmrc`:
 
 ```ini
 @lordpluha:registry=https://npm.pkg.github.com
@@ -130,7 +130,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 
 ## Limits to know first
 
-- **It is not a sandbox.** A remote runs with all rights of the page. Load only remotes you trust.
+- **It is not a sandbox.** A remote runs with all rights of the page. Load only remotes you trust. See [Security](SECURITY.md).
 - **Each remote brings its framework.** Two React remotes load React twice, see [Size](docs/guides/size.md).
 - **No children, slots or context across the boundary.** Only props and events.
   [How to share a session, a language and a theme](docs/guides/environment.md).

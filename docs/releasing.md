@@ -1,6 +1,6 @@
 # Releasing
 
-Packages go to GitHub Packages as **private** packages of the `Lordpluha` account.
+Packages go to GitHub Packages as public packages of the `Lordpluha` account.
 The registry requires the scope to match the owner, hence `@lordpluha/mfecp-*`. A public release under
 `@mfecp/*` would need a GitHub organization or an npm scope of that name, and would change every import.
 How to install them: [Installation](guides/installation.md).

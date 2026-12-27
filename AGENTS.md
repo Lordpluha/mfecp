@@ -2,7 +2,7 @@
 
 MFECP is a component contract for independently deployed microfrontends: a JSON manifest plus one browser
 ES module per component. The protocol (`spec/`) is separate from this TypeScript implementation.
-Proof of concept, version 0.x, private packages.
+Proof of concept, version 0.x.
 
 ## Commands
 

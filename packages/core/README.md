@@ -8,7 +8,7 @@ an adapter for another framework.
 npm install @lordpluha/mfecp-core
 ```
 
-The registry is private and needs a one-time setup: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+The packages are on GitHub Packages, which needs a one-time setup and a token: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
 
 | Export | Purpose |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Installation
 
-The packages are private and live in GitHub Packages. Two things are needed: the registry for the
+The packages are public and live in GitHub Packages, which wants a token even for public packages. Two things are needed: the registry for the
 `@lordpluha` scope, and a token.
 
 | Role | Packages |
@@ -117,7 +117,7 @@ minimumReleaseAgeExclude: ["@lordpluha/*"]
 
 ## GitHub Actions of another repository
 
-In each package's settings, open *Manage Actions access* and add the repository with the Read role. Then:
+For public packages the token of the workflow should be enough. This has not been tested here since the packages became public.
 
 ```yaml
 permissions:
@@ -138,5 +138,5 @@ steps:
 | Message | Cause |
 | --- | --- |
 | `401 Unauthorized` | No token, or it is expired |
-| `403 Forbidden` | The token lacks `read:packages`, or the account has no access to the package |
+| `403 Forbidden` | The token lacks `read:packages` |
 | `404 Not Found` on `registry.npmjs.org` | The scope is not mapped to GitHub Packages |
