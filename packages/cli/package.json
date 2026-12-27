@@ -1,0 +1,41 @@
+{
+  "name": "@lordpluha/mfecp-cli",
+  "version": "0.2.0",
+  "description": "Reads, shares and compares the contracts of MFECP components.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lordpluha/mfecp.git",
+    "directory": "packages/cli"
+  },
+  "type": "module",
+  "bin": {
+    "mfecp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "scripts": {
+    "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-core": "workspace:^",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "vitest": "^5.1.2"
+  }
+}

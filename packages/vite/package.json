@@ -27,10 +27,11 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@lordpluha/mfecp-cli": "workspace:^",
     "@lordpluha/mfecp-core": "workspace:^"
   },
   "peerDependencies": {

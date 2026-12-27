@@ -36,7 +36,7 @@ declare const contract: unique symbol
 
 /** A remote component together with the type of its contract. */
 export interface AngularRemote<C extends Contract> {
-  reference: RemoteReference
+  reference: RemoteReference<C>
   options: LoadOptions
   /** Type only. */
   [contract]?: C
@@ -44,7 +44,7 @@ export interface AngularRemote<C extends Contract> {
 
 /** Describes a remote component for `<mfecp-remote>`. */
 export function createRemoteComponent<C extends Contract>(
-  reference: RemoteReference,
+  reference: RemoteReference<C>,
   options: LoadOptions = {},
 ): AngularRemote<C> {
   return { reference, options }

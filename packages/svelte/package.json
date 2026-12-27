@@ -33,7 +33,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "rm -rf dist && svelte-package -i src -o dist",
+    "build": "rm -rf .build && svelte-package -i src -o .build && rm -rf dist && mv .build dist",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {

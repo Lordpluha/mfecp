@@ -7,10 +7,10 @@ Before you start, set up access to the private registry: [Installation](guides/i
 
 ## 1. Write the contract
 
-The contract is a TypeScript type that both sides import, for example from a small shared package.
+The contract is a TypeScript type. It lives in the remote; the host gets a copy with a command in step 3.
 
 ```ts
-// contract.ts
+// src/contract.ts
 export interface ReviewCardContract {
   props: { product: string }
   events: { rate: { stars: number } }
@@ -67,19 +67,20 @@ Run `npx vite --port 5001` and open `http://localhost:5001/mfecp/manifest.json`.
 
 ## 3. Use it in the host
 
+With the remote running:
+
 ```sh
 npm install @lordpluha/mfecp-react
+npm install -D @lordpluha/mfecp-cli
+npx mfecp pull http://localhost:5001/mfecp/manifest.json --out src/remotes/reviews.ts
 ```
 
 ```tsx
 // remotes.ts: at module scope, not inside a component
 import { createRemoteComponent } from '@lordpluha/mfecp-react/host'
-import type { ReviewCardContract } from './contract'
+import { ReviewCardReference } from './remotes/reviews'
 
-export const ReviewCard = createRemoteComponent<ReviewCardContract>({
-  manifest: 'http://localhost:5001/mfecp/manifest.json',
-  name: 'ReviewCard',
-})
+export const ReviewCard = createRemoteComponent(ReviewCardReference)
 ```
 
 ```tsx
@@ -98,10 +99,12 @@ Edits in the remote now appear in the host through HMR.
 `vite build` puts the app, the components and `mfecp/manifest.json` into `dist`. Deploy it as before, and:
 
 1. Allow other origins to read `/mfecp/` and `/assets/`: [CORS and deployment](guides/cors.md).
-2. Point the host at the public manifest URL.
+2. Pull the contract again from the public manifest URL.
+3. Let CI run `mfecp check`, so that an incompatible change does not reach users: [Contracts](guides/contracts.md).
 
 ## Next
 
+- [Share, check and change contracts](guides/contracts.md)
 - [Render the remote on the server](guides/ssr.md)
 - [Images and static files](guides/assets.md)
 - [All options and error codes](reference.md)

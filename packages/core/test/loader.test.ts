@@ -119,3 +119,40 @@ describe('loadRemoteComponent', () => {
     await expect(loadRemoteComponent(ref, options)).resolves.toBe(module.default)
   })
 })
+
+describe('contract number', () => {
+  const offering = (contract?: unknown) => ({ ...valid, components: { A: { ...valid.components.A, contract } } })
+  const loadFor = (contract: number | undefined, body: unknown) => {
+    vi.stubGlobal('fetch', async () => Response.json(body))
+    const manifest = `https://contract${++id}.example/manifest.json`
+    return loadRemoteComponent({ manifest, name: 'A', contract }, { importModule: async () => module })
+  }
+
+  it.each([
+    [undefined, 7],
+    [1, undefined],
+    [2, 2],
+  ])('accepts a host written for %s and an offer of %s', async (wanted, offered) => {
+    await expect(loadFor(wanted, offering(offered))).resolves.toBe(module.default)
+  })
+
+  it.each([
+    [2, undefined, 'r offers contract 1 of "A", this host was written for 2'],
+    [1, 2, 'r offers contract 2 of "A", this host was written for 1'],
+  ])('refuses a host written for %s and an offer of %s', async (wanted, offered, message) => {
+    await expect(loadFor(wanted, offering(offered))).rejects.toMatchObject({
+      code: 'CONTRACT_MISMATCH',
+      message: `[CONTRACT_MISMATCH] ${message}`,
+    })
+  })
+
+  it('accepts a manifest that names a type file', async () => {
+    const body = { ...valid, components: { A: { ...valid.components.A, types: './A.d.ts' } } }
+    await expect(loadFor(undefined, body)).resolves.toBe(module.default)
+  })
+
+  it.each([{ contract: '2' }, { contract: 1.5 }, { types: 1 }])('refuses a manifest with %j', async (item) => {
+    const body = { ...valid, components: { A: { ...valid.components.A, ...item } } }
+    await expect(loadFor(undefined, body)).rejects.toMatchObject({ code: 'MANIFEST_INVALID' })
+  })
+})

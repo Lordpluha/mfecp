@@ -75,9 +75,9 @@ import { createRemoteComponent as svelte } from '@lordpluha/mfecp-svelte/host'
 const reference = { manifest: 'https://reviews.example.com/mfecp/manifest.json', name: 'Card' }
 console.log(react(reference), vue(reference), svelte(reference))
 `,
-  'card.js': `import { exposeVue } from '@lordpluha/mfecp-vue/remote'
+  'card.ts': `import { exposeVue } from '@lordpluha/mfecp-vue/remote'
 import { h } from 'vue'
-export default exposeVue({ props: ['text'], render() { return h('b', this.text) } }, { name: 'Card', events: {} })
+export default exposeVue<{ props: { text: string }; events: {} }>({ props: ['text'], render() { return h('b', (this as any).text) } }, { name: 'Card', events: {} })
 `,
   'Badge.svelte': `<script>let { text } = $props()</script>
 <i>{text}</i>
@@ -89,14 +89,18 @@ export default exposeSvelte(Badge, { name: 'Badge', events: {} })
   'vite.config.js': `import { mfecp } from '@lordpluha/mfecp-vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 export default {
-  plugins: [svelte(), mfecp({ name: 'app', version: '1.0.0', exposes: { Card: './card.js', Badge: './badge.js' }, server: '/api/mfecp', origin: 'https://app.example.com' })],
+  plugins: [svelte(), mfecp({ name: 'app', version: '1.0.0', exposes: { Card: './card.ts', Badge: './badge.js' }, server: '/api/mfecp', origin: 'https://app.example.com' })],
 }
 `,
   // One process for all steps, because Plug'n'Play replaces Node's resolution.
   'check.js': `import { readdir } from 'node:fs/promises'
+import { check, pull } from '@lordpluha/mfecp-cli'
 import { build, createServer } from 'vite'
 await build({ logLevel: 'warn' })
 await build({ logLevel: 'warn', build: { ssr: 'virtual:mfecp-server', outDir: 'server' } })
+const manifest = 'dist/mfecp/manifest.json'
+if (!(await pull(manifest)).source.includes('text: string')) throw new Error('the contract was not published')
+if ((await check(manifest, manifest)).length) throw new Error('a contract must fit itself')
 const [file] = (await readdir('server')).filter((name) => name.endsWith('.js'))
 const { handler } = await import(new URL('server/' + file, import.meta.url))
 const dev = await createServer({ logLevel: 'warn', server: { port: 0 } })
@@ -124,7 +128,7 @@ async function check(name, registry, packages) {
     private: true,
     type: 'module',
     dependencies: {
-      ...Object.fromEntries(['react', 'vue', 'svelte', 'vite'].map((item) => [`@lordpluha/mfecp-${item}`, version(item)])),
+      ...Object.fromEntries(['cli', 'react', 'vue', 'svelte', 'vite'].map((item) => [`@lordpluha/mfecp-${item}`, version(item)])),
       '@sveltejs/vite-plugin-svelte': '^7.4.0',
       react: '^19.3.1',
       'react-dom': '^19.3.1',

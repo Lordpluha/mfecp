@@ -7,11 +7,15 @@ import {
 } from './contract.js'
 import { MfecpError } from './errors.js'
 
-export interface RemoteReference {
+export interface RemoteReference<C extends Contract = Contract> {
   /** Absolute URL of the remote's manifest. */
   manifest: string
   /** Component name, as listed in the manifest. */
   name: string
+  /** Contract number the host was written for. Without it the host accepts any. */
+  contract?: number
+  /** Never set. Lets `createRemoteComponent` infer the contract from a reference written by `mfecp pull`. */
+  types?: C
 }
 
 export interface LoadOptions {
@@ -58,7 +62,9 @@ export function parseManifest(value: unknown, url: string): Manifest {
         typeof item.entry === 'string' &&
         Array.isArray(item.css) &&
         item.css.every((href) => typeof href === 'string') &&
-        (item.render === undefined || typeof item.render === 'string'),
+        (item.render === undefined || typeof item.render === 'string') &&
+        (item.types === undefined || typeof item.types === 'string') &&
+        (item.contract === undefined || Number.isInteger(item.contract)),
     )
   if (!valid) throw new MfecpError('MANIFEST_INVALID', `${url} does not match the manifest schema`)
   return value as unknown as Manifest
@@ -135,12 +141,18 @@ function assertRemoteComponent(module: unknown, url: string): RemoteComponent {
 }
 
 export async function findComponent(
-  { manifest: url, name }: RemoteReference,
+  { manifest: url, name, contract }: RemoteReference,
   timeoutMs: number,
 ): Promise<ManifestComponent> {
   const manifest = await loadManifest(url, timeoutMs)
   const item = Object.hasOwn(manifest.components, name) ? manifest.components[name] : undefined
   if (!item) throw new MfecpError('COMPONENT_UNKNOWN', `${manifest.name} does not expose "${name}"`)
+  const offered = item.contract ?? 1
+  if (contract !== undefined && contract !== offered)
+    throw new MfecpError(
+      'CONTRACT_MISMATCH',
+      `${manifest.name} offers contract ${offered} of "${name}", this host was written for ${contract}`,
+    )
   return item
 }
 
@@ -150,7 +162,7 @@ const entries = new WeakMap<object, string>()
 export const entryOf = (component: object) => entries.get(component)
 
 export async function loadRemoteComponent<C extends Contract>(
-  reference: RemoteReference,
+  reference: RemoteReference<C>,
   { timeoutMs = DEFAULT_TIMEOUT_MS, importModule = nativeImport }: LoadOptions = {},
 ): Promise<RemoteComponent<C>> {
   const item = await findComponent(reference, timeoutMs)
