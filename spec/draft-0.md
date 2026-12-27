@@ -31,8 +31,10 @@ A remote MUST serve a JSON document:
 
 - URLs are relative to the manifest. A host MUST refuse one on another origin.
 - A host MUST check `protocol` before it reads other fields, and MUST ignore unknown fields.
-- While the version is 0.x, versions are compatible only when equal. Optional fields may be added without a new version.
+- While the version is 0.x, every new version is a breaking one. Optional fields may be added without a new version.
   From 1.0 on, versions with the same major number are to be compatible.
+- An implementation SHOULD support the version before its own. A host MUST use the version of the manifest, also in
+  render requests. Hosts are thus updated first and remotes later.
 - The manifest, `entry`, `css` and every module they import MUST be readable across origins without credentials.
   Hosts MUST request them without credentials.
 - `render` is optional, see Server rendering. `contract` and `types` are optional, see Compatibility.

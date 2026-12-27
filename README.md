@@ -24,7 +24,7 @@ incompatible changes before a deployment.
 
 ## What works
 
-Each cell is covered by browser tests, in production and development mode.
+Each cell is covered by browser tests: production builds in Chromium, Firefox and WebKit, development mode in Chromium.
 
 | | Host | Remote | Server-rendered as a remote |
 | --- | --- | --- | --- |

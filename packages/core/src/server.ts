@@ -1,4 +1,4 @@
-import { type Contract, PROTOCOL_VERSION, type RemoteComponent, type ServerComponent } from './contract.js'
+import { type Contract, type RemoteComponent, type ServerComponent, SUPPORTED_PROTOCOLS } from './contract.js'
 import { toMfecpError, MfecpError } from './errors.js'
 import { findComponent, type RemoteReference, resolveAsset } from './loader.js'
 import { type ServerRendered, wrapMarkup } from './ssr.js'
@@ -27,11 +27,12 @@ export async function renderRemoteComponent<C extends Contract>(
 ): Promise<ServerRendered<C> | undefined> {
   try {
     const signal = AbortSignal.timeout(timeoutMs)
-    const item = await findComponent(reference, timeoutMs)
+    const { protocol, item } = await findComponent(reference, timeoutMs)
     if (!item.render) return undefined
     const url = resolveAsset(item.render, reference.manifest)
     const id = `mfecp-${crypto.randomUUID().slice(0, 8)}`
-    const body = JSON.stringify({ protocol: PROTOCOL_VERSION, id, props })
+    // In the remote's version, which may be older than ours.
+    const body = JSON.stringify({ protocol, id, props })
     let html: unknown
     try {
       const response = await fetch(url, {
@@ -83,7 +84,8 @@ export function createRenderHandler(
     const body: unknown = await request.json().catch(() => undefined)
     if (!isObject(body) || !isObject(body.props) || typeof body.id !== 'string' || !/^[\w-]{1,64}$/.test(body.id))
       return json(400, { error: 'Expected { protocol, id, props }' })
-    if (body.protocol !== PROTOCOL_VERSION) return json(400, { error: `This remote uses protocol ${PROTOCOL_VERSION}` })
+    if (!SUPPORTED_PROTOCOLS.includes(body.protocol as string))
+      return json(400, { error: `This remote uses protocol ${SUPPORTED_PROTOCOLS.join(' and ')}` })
     try {
       return json(200, { html: await component.render(body.props, { id: body.id }) })
     } catch (error) {

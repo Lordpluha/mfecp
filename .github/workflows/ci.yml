@@ -46,8 +46,22 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build
-      - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium firefox webkit
       - run: pnpm --filter @poc/e2e run e2e:${{ matrix.suite }}
       - run: pnpm --filter @poc/e2e run e2e:${{ matrix.suite }}
         env:
           POC_MODE: dev
+
+  skew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The last release is found by its tag.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:skew
