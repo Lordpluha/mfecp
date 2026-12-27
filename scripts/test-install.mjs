@@ -48,7 +48,8 @@ async function pack() {
 async function serve(packages) {
   const server = createServer(async (request, response) => {
     const path = decodeURIComponent(request.url.slice(1).split('?')[0])
-    if (path.startsWith('-/')) return response.end(await readFile(join(work, path.slice(2))))
+    const packed = Object.values(packages).find(({ file }) => path === `-/${file}`)
+    if (packed) return response.end(await readFile(join(work, packed.file)))
     const item = packages[path]
     if (!item) return response.writeHead(404).end('{}')
     const content = await readFile(join(work, item.file))
