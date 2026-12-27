@@ -34,7 +34,9 @@
   },
   "scripts": {
     "build": "rm -rf .build && svelte-package -i src -o .build && rm -rf dist && mv .build dist",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+    "typecheck": "svelte-check --tsconfig ./test/tsconfig.json --fail-on-warnings",
+    "test": "vitest run --dir test",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@lordpluha/mfecp-core": "workspace:^"
@@ -43,9 +45,16 @@
     "svelte": "^5.29.0"
   },
   "devDependencies": {
+    "@poc/testing": "workspace:*",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@sveltejs/package": "^4.0.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "happy-dom": "^21.0.4",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

@@ -28,7 +28,9 @@
   },
   "scripts": {
     "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run --dir test",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@lordpluha/mfecp-cli": "workspace:^",
@@ -47,8 +49,17 @@
     }
   },
   "devDependencies": {
+    "@rspack/core": "^2.3.7",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@swc/core": "^1.16.32",
     "@types/node": "^26.6.12",
+    "css-loader": "^7.1.5",
+    "mini-css-extract-plugin": "^2.10.2",
+    "react": "19.3.1",
+    "swc-loader": "^0.2.7",
     "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "webpack": "^5.114.4"
   }
 }

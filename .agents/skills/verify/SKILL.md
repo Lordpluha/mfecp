@@ -6,7 +6,8 @@ description: Check a change in the MFECP repository before calling it done. Use 
 # Verify a change
 
 1. `pnpm build:packages`. Examples run the built output; a skipped build tests the old code.
-2. `pnpm typecheck && pnpm test`. After a change in `packages/core`, also `pnpm test:mutation`: each survivor is
+2. `pnpm typecheck && pnpm test`. After a change in a package, also
+   `pnpm --filter @lordpluha/mfecp-<package> test:mutation`: each survivor is
    behaviour that no unit test checks. Add a test for it, or remove the code if nothing needs it. Suppress a
    mutant only with a reason.
 3. Pick the browser suites:
@@ -14,6 +15,7 @@ description: Check a change in the MFECP repository before calling it done. Use 
 | Changed | Suites |
 | --- | --- |
 | `packages/core`, `packages/vite` | all |
+| `packages/webpack` | `e2e:csr` and `e2e:ssr` with `-g "webpack\|rspack"`, `pnpm test:install` |
 | An adapter | `e2e:csr` and `e2e:ssr` |
 | Anything about CORS, images or HMR | the affected suite, in both `e2e` and `e2e:dev` |
 | The protocol, the loader, the session or the render endpoint | also `pnpm test:skew` |

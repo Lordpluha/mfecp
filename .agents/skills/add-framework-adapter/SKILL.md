@@ -33,6 +33,8 @@ TypeScript, `packages/svelte` for a framework with its own compiler, `packages/a
 
 - `package.json` has the same shape as its neighbours: `exports` with a `browser` condition, `files`,
   `publishConfig`, `repository`, framework as a peer dependency.
+- The shared unit tests from `testing/` pass: `testHost`, `testRemote` and `testServer`. See `packages/vue/test`.
+  `test:mutation` has a minimum in `stryker.config.json`, and CI lists the package in the job `mutation`.
 - `examples/e2e/conformance.csr.spec.ts` passes. It tests the rules of the spec for each side alone.
 - `examples` has a host and a remote for it, listed in `contract/index.ts` and `e2e/servers.ts`, and all pairs
   pass in both modes, including SSR and SSG if the framework has them.

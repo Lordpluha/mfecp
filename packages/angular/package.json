@@ -33,8 +33,9 @@
   },
   "scripts": {
     "build": "rm -rf .build && ngc -p tsconfig.json --outDir .build && rm -rf dist && mv .build dist",
-    "test": "node --test \"test/*.test.mjs\"",
-    "typecheck": "ngc -p tsconfig.json --noEmit"
+    "test": "vitest run --dir test",
+    "typecheck": "ngc -p tsconfig.json --noEmit && tsc -p test",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@lordpluha/mfecp-core": "workspace:^",
@@ -52,9 +53,14 @@
     "@angular/compiler-cli": "^22.3.4",
     "@angular/core": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-server": "^22.3.4",
+    "@poc/testing": "workspace:*",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "happy-dom": "^21.0.4",
     "rxjs": "^7.8.2",
     "typescript": "~6.0.3",
-    "@angular/platform-server": "^22.3.4"
+    "vitest": "^5.1.2"
   },
   "sideEffects": false,
   "peerDependenciesMeta": {
