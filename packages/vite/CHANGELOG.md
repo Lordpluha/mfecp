@@ -1,5 +1,18 @@
 # @lordpluha/mfecp-vite
 
+## 0.2.0
+
+### Minor Changes
+
+- b0285e4: Added Vue, Svelte and Angular adapters. Remote components can now be rendered on the server: set `server` and `origin` in the Vite plugin, call `renderRemoteComponent` in the host and pass the result as `ssr`. This works for SSR, SSG and ISR pages. Added `publicUrl` for files in `public/`, and the `hosts` option for CORS in development. The framework of a remote now has a file of its own, which stays cached when only components change.
+- 6fbf82a: Added `mfecp()`, one plugin for a plain Vite app: `vite build` now produces the application, the exposed components and the manifest together. In development, images used by a remote now load in the host page, and the first start no longer re-bundles dependencies, which caused "Invalid hook call" errors.
+
+### Patch Changes
+
+- Updated dependencies [b0285e4]
+- Updated dependencies [49cf9ec]
+  - @lordpluha/mfecp-core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
