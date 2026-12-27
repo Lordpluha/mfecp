@@ -1,4 +1,4 @@
-import { type Contract, PROTOCOL_VERSION, type RemoteComponent } from '@mfecp/core'
+import { type Contract, PROTOCOL_VERSION, type RemoteComponent } from '@lordpluha/mfecp-core'
 import { type ComponentType, type ReactNode, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { type EventHandlers, handlerName } from './props.js'

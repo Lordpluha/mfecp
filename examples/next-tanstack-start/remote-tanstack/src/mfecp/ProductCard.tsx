@@ -1,4 +1,4 @@
-import type { ContractProps } from '@mfecp/react/remote'
+import type { ContractProps } from '@lordpluha/mfecp-react/remote'
 import { useEffect, useState, version } from 'react'
 import type { ProductCardContract } from './contract'
 import styles from './ProductCard.module.css'

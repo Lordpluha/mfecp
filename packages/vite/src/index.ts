@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { type Manifest, PROTOCOL_VERSION } from '@mfecp/core'
+import { type Manifest, PROTOCOL_VERSION } from '@lordpluha/mfecp-core'
 import type { Plugin } from 'vite'
 
 export interface MfecpOptions {

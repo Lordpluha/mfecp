@@ -1,6 +1,6 @@
 'use client'
 
-import { createRemoteComponent } from '@mfecp/react/host'
+import { createRemoteComponent } from '@lordpluha/mfecp-react/host'
 import type { ProductCardContract } from '@poc/remote-tanstack/contract'
 
 const catalog = process.env.NEXT_PUBLIC_CATALOG_MANIFEST ?? 'http://localhost:4101/mfecp/manifest.json'

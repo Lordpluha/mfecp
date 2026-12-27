@@ -10,6 +10,6 @@ MFECP is an open protocol for interoperable micro-frontends. It defines a typed 
 
 | Package | Role |
 | --- | --- |
-| `@mfecp/core` | Contract types, loader and mount session. No framework |
-| `@mfecp/react` | `createRemoteComponent` for hosts, `exposeReact` for remotes |
-| `@mfecp/vite` | Builds exposed components and serves them in development |
+| `@lordpluha/mfecp-core` | Contract types, loader and mount session. No framework |
+| `@lordpluha/mfecp-react` | `createRemoteComponent` for hosts, `exposeReact` for remotes |
+| `@lordpluha/mfecp-vite` | Builds exposed components and serves them in development |

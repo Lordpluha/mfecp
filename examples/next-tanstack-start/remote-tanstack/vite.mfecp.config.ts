@@ -1,4 +1,4 @@
-import { mfecpBuild } from '@mfecp/vite'
+import { mfecpBuild } from '@lordpluha/mfecp-vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import mfecp from './mfecp.config.ts'

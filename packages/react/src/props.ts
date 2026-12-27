@@ -1,4 +1,4 @@
-import type { Contract } from '@mfecp/core'
+import type { Contract } from '@lordpluha/mfecp-core'
 
 /**
  * Events as React handler props: `addToCart` becomes `onAddToCart`.

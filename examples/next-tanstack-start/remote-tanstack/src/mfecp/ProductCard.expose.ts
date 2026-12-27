@@ -1,4 +1,4 @@
-import { exposeReact } from '@mfecp/react/remote'
+import { exposeReact } from '@lordpluha/mfecp-react/remote'
 import type { ProductCardContract } from './contract'
 import { ProductCard } from './ProductCard'
 

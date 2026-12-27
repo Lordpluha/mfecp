@@ -1,9 +1,9 @@
-# @mfecp/react
+# @lordpluha/mfecp-react
 
 Expose a component from the remote:
 
 ```ts
-import { exposeReact } from '@mfecp/react/remote'
+import { exposeReact } from '@lordpluha/mfecp-react/remote'
 
 export default exposeReact<ProductCardContract>(ProductCard, { name: 'ProductCard', events: { addToCart: true } })
 ```
@@ -11,7 +11,7 @@ export default exposeReact<ProductCardContract>(ProductCard, { name: 'ProductCar
 Use it in the host. In Next.js, do this in a `'use client'` module:
 
 ```ts
-import { createRemoteComponent } from '@mfecp/react/host'
+import { createRemoteComponent } from '@lordpluha/mfecp-react/host'
 
 export const ProductCard = createRemoteComponent<ProductCardContract>({ manifest: url, name: 'ProductCard' })
 ```

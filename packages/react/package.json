@@ -1,11 +1,11 @@
 {
-  "name": "@mfecp/react",
+  "name": "@lordpluha/mfecp-react",
   "version": "0.1.0",
   "description": "React adapter for MFECP: consume remote components and expose your own.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mfecp/mfecp.git",
+    "url": "git+https://github.com/Lordpluha/mfecp.git",
     "directory": "packages/react"
   },
   "type": "module",
@@ -31,7 +31,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mfecp/core": "workspace:^"
+    "@lordpluha/mfecp-core": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0",

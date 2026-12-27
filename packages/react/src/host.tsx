@@ -8,7 +8,7 @@ import {
   type MfecpError,
   type RemoteReference,
   type Session,
-} from '@mfecp/core'
+} from '@lordpluha/mfecp-core'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type EventHandlers, handlerName, isHandler } from './props.js'
 

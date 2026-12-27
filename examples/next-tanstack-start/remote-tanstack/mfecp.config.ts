@@ -1,4 +1,4 @@
-import type { MfecpOptions } from '@mfecp/vite'
+import type { MfecpOptions } from '@lordpluha/mfecp-vite'
 
 export default {
   name: 'catalog',

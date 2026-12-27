@@ -196,7 +196,7 @@ importers:
 
   examples/next-tanstack-start/host-next:
     dependencies:
-      '@mfecp/react':
+      '@lordpluha/mfecp-react':
         specifier: workspace:*
         version: link:../../../packages/react
       next:
@@ -227,7 +227,7 @@ importers:
 
   examples/next-tanstack-start/remote-tanstack:
     dependencies:
-      '@mfecp/react':
+      '@lordpluha/mfecp-react':
         specifier: workspace:*
         version: link:../../../packages/react
       '@tanstack/react-router':
@@ -243,7 +243,7 @@ importers:
         specifier: 19.2.9
         version: 19.2.9(react@19.2.9)
     devDependencies:
-      '@mfecp/vite':
+      '@lordpluha/mfecp-vite':
         specifier: workspace:*
         version: link:../../../packages/vite
       '@types/node':
@@ -279,7 +279,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@mfecp/core':
+      '@lordpluha/mfecp-core':
         specifier: workspace:^
         version: link:../core
     devDependencies:
@@ -301,7 +301,7 @@ importers:
 
   packages/vite:
     dependencies:
-      '@mfecp/core':
+      '@lordpluha/mfecp-core':
         specifier: workspace:^
         version: link:../core
     devDependencies:

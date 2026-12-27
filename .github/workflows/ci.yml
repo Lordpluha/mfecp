@@ -29,8 +29,8 @@ jobs:
       - run: pnpm e2e:dev
 
   publish:
-    # The @mfecp scope belongs to the mfecp organization, so no other owner can publish it.
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'mfecp'
+    # GitHub Packages accepts a scope only from the account of the same name.
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'Lordpluha'
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: 24
           registry-url: https://npm.pkg.github.com
-          scope: '@mfecp'
+          scope: '@lordpluha'
       - run: pnpm install --frozen-lockfile
       - name: Check that the tag matches every package version
         run: |

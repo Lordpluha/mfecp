@@ -1,4 +1,4 @@
-# @mfecp/vite
+# @lordpluha/mfecp-vite
 
 - `mfecpBuild(options)` builds exposed components and `manifest.json`. Use it in a Vite config of its own.
 - `mfecpDev(options)` serves the same manifest from the app's dev server, with HMR.
