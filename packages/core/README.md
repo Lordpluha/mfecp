@@ -4,6 +4,12 @@ The MFECP component contract, remote loader, mount session and render endpoint. 
 dependencies. Applications use an adapter instead, such as `@lordpluha/mfecp-react`; use this package to write
 an adapter for another framework.
 
+```sh
+npm install @lordpluha/mfecp-core
+```
+
+The registry is private and needs a one-time setup: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+
 | Export | Purpose |
 | --- | --- |
 | `loadRemoteComponent`, `loadManifest` | Load and check a remote |

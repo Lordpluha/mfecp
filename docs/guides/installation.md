@@ -8,6 +8,17 @@ The packages are private and live in GitHub Packages. Two things are needed: the
 | Host | the adapter of its framework |
 | Remote | the adapter of its framework, plus `@lordpluha/mfecp-vite` as a dev dependency |
 
+| Package | Works with |
+| --- | --- |
+| `@lordpluha/mfecp-react` | React and React DOM 19 |
+| `@lordpluha/mfecp-vue` | Vue 3.5 |
+| `@lordpluha/mfecp-svelte` | Svelte 5.29 or later |
+| `@lordpluha/mfecp-angular` | Angular 22, including `@angular/platform-server` |
+| `@lordpluha/mfecp-vite` | Vite 8 |
+
+`@lordpluha/mfecp-core` comes with each of them. Use version 0.2.0 or later: 0.1.0 has no Vue, Svelte or
+Angular adapter and lacks much of what these guides describe.
+
 Requirements: Node 22.12 or later for Vite 8, and an ESM project. The repository's own tests run on Node 24.
 
 ## 1. Registry
@@ -41,14 +52,48 @@ variable `GITHUB_PACKAGES_TOKEN` from the example above.
 
 ## 3. Install
 
-| | Host in React | Vite remote in React |
-| --- | --- | --- |
-| npm | `npm install @lordpluha/mfecp-react` | `npm install -D @lordpluha/mfecp-vite` |
-| pnpm | `pnpm add @lordpluha/mfecp-react` | `pnpm add -D @lordpluha/mfecp-vite` |
-| Yarn | `yarn add @lordpluha/mfecp-react` | `yarn add -D @lordpluha/mfecp-vite` |
-| Bun | `bun add @lordpluha/mfecp-react` | `bun add -d @lordpluha/mfecp-vite` |
+A **host** needs only the adapter:
+
+| | |
+| --- | --- |
+| npm | `npm install @lordpluha/mfecp-react` |
+| pnpm | `pnpm add @lordpluha/mfecp-react` |
+| Yarn | `yarn add @lordpluha/mfecp-react` |
+| Bun | `bun add @lordpluha/mfecp-react` |
+
+A **remote** needs the adapter from above and the Vite plugin:
+
+| | |
+| --- | --- |
+| npm | `npm install -D @lordpluha/mfecp-vite` |
+| pnpm | `pnpm add -D @lordpluha/mfecp-vite` |
+| Yarn | `yarn add -D @lordpluha/mfecp-vite` |
+| Bun | `bun add -d @lordpluha/mfecp-vite` |
 
 Replace `react` with `vue`, `svelte` or `angular` as needed.
+
+## 4. Add the plugin to the remote
+
+```ts
+// vite.config.ts
+import { mfecp } from '@lordpluha/mfecp-vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    mfecp({
+      name: 'reviews',
+      version: '1.0.0',
+      exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts' },
+    }),
+  ],
+})
+```
+
+[Getting started](../getting-started.md) shows the exposed file and the host. To check the installation, run
+`npx vite` and open `/mfecp/manifest.json` on its address: it lists `ReviewCard`.
 
 `pnpm test:install` in this repository installs the packages with npm, pnpm, Yarn 1, Yarn 4 (Plug'n'Play)
 and Bun, then builds a remote and renders it. It covers the React, Vue, Svelte and Vite packages but not Angular, and uses

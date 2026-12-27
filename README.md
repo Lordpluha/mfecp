@@ -43,12 +43,41 @@ server-rendered remote works in a client-side host.
 Each was tested with six remotes: React, Vue, Svelte and Angular on Vite, TanStack Start (SSR), and Next.js (ISR,
 without server rendering for hosts). See the [examples](examples).
 
+## Install
+
+The packages are in a private registry, GitHub Packages. Once per project, add this line to `.npmrc`:
+
+```ini
+@lordpluha:registry=https://npm.pkg.github.com
+```
+
+Once per machine, save a classic GitHub token with the `read:packages` scope:
+
+```sh
+npm config set //npm.pkg.github.com/:_authToken <token> --location=user
+```
+
+Then install the adapter of your framework: `react`, `vue`, `svelte` or `angular`.
+
+```sh
+# A host: only the adapter
+npm install @lordpluha/mfecp-react
+
+# A remote: the adapter and the Vite plugin
+npm install @lordpluha/mfecp-react
+npm install -D @lordpluha/mfecp-vite
+```
+
+pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. See
+[Installation](docs/guides/installation.md) for that, for CI and for error messages, then continue with
+[Getting started](docs/getting-started.md).
+
 ## Start here
 
 | I want to | Read |
 | --- | --- |
 | Build a first remote and host | [Getting started](docs/getting-started.md) |
-| Install with npm, pnpm, Yarn or Bun | [Installation](docs/guides/installation.md) |
+| Install with pnpm, Yarn or Bun, or in CI | [Installation](docs/guides/installation.md) |
 | See the code for my framework | [Frameworks](docs/guides/frameworks.md) |
 | Render remotes on the server: SSR, SSG, ISR | [Server rendering](docs/guides/ssr.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |

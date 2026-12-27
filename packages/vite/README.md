@@ -1,7 +1,18 @@
 # @lordpluha/mfecp-vite
 
 Vite plugin for MFECP remotes: serves exposed components in development and builds them with a manifest.
-A host does not need it.
+A host does not need it. Requires Vite 8.
+
+## Install
+
+```sh
+npm install @lordpluha/mfecp-vue # or mfecp-react, mfecp-svelte, mfecp-angular
+npm install -D @lordpluha/mfecp-vite
+```
+
+The registry is private and needs a one-time setup: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+
+## Configure
 
 ```ts
 // vite.config.ts
@@ -22,6 +33,8 @@ export default defineConfig({
 ```
 
 `vite` and `vite build` now also deliver the components, with the manifest at `/mfecp/manifest.json`.
+
+The exposed file is described in [Getting started](https://github.com/Lordpluha/mfecp/blob/develop/docs/getting-started.md).
 
 - Frameworks that own the client build, such as TanStack Start: use `mfecpDev` and `mfecpBuild`,
   [as described here](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/frameworks.md#remotes-without-a-plain-vite-client-build).

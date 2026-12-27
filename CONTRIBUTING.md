@@ -28,7 +28,7 @@ Releases: [docs/releasing.md](docs/releasing.md).
 
 | Tool | File |
 | --- | --- |
-| Codex, Cursor, GitHub Copilot, Zed, Windsurf and others | `AGENTS.md` |
+| Codex, Cursor, Zed, Windsurf and others | `AGENTS.md` |
 | Claude Code | `CLAUDE.md`, `.claude/settings.json` |
 | Gemini CLI | `.gemini/settings.json` |
 | Aider | `.aider.conf.yml` |

@@ -3,6 +3,15 @@
 Svelte adapter for MFECP: use components of independently deployed microfrontends, and expose your own.
 The other side can use React, Vue, Svelte or Angular. Requires Svelte 5.
 
+## Install
+
+```sh
+npm install @lordpluha/mfecp-svelte
+npm install -D @lordpluha/mfecp-vite # only in remotes
+```
+
+The registry is private and needs a one-time setup: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+
 ## Expose a component
 
 ```ts
