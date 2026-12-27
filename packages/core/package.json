@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MFECP component contract, remote loader and mount session. No framework.",
   "license": "Apache-2.0",
   "repository": {
