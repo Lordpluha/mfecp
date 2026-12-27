@@ -1,6 +1,6 @@
 # Examples
 
-One contract (`contract/`), six remotes and nine hosts. Every host can show every remote, whatever framework
+One contract (`contract/`), six remotes that implement it, and nine hosts. Every host can show every remote, whatever framework
 and rendering mode either side uses.
 
 ```sh
@@ -30,6 +30,10 @@ How a remote renders *its own* pages makes no difference. Hosts load only the ex
 | `remotes/angular` | Vite | CSR | yes | http://localhost:4231 |
 | `remotes/tanstack` | TanStack Start | SSR | yes | http://localhost:4241 |
 | `remotes/next` | Next.js | ISR | no | http://localhost:4251 |
+
+`remotes/support` (http://localhost:4261) is not a review card but a form in a dialog. It has an API with a session on
+port 4262, and takes over the host's language and theme. The React and the Vue host show it on `/support`. See
+[the guide](../docs/guides/environment.md).
 
 ## Hosts
 

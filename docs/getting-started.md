@@ -106,5 +106,6 @@ Edits in the remote now appear in the host through HMR.
 
 - [Share, check and change contracts](guides/contracts.md)
 - [Render the remote on the server](guides/ssr.md)
+- [Share the session, language and theme](guides/environment.md)
 - [Images and static files](guides/assets.md)
 - [All options and error codes](reference.md)
