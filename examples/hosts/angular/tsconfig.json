@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "declaration": false,
+    "types": [],
+    "experimentalDecorators": true,
+    "importHelpers": true
+  },
+  "include": [
+    "src",
+    "../../contract/index.ts"
+  ],
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  }
+}

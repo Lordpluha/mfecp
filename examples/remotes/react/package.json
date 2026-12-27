@@ -1,0 +1,25 @@
+{
+  "name": "@poc/remote-react",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4201 --strictPort",
+    "build": "vite build && vite build --ssr virtual:mfecp-server --outDir dist-server",
+    "start": "node ../../serve/index.ts 4201",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-react": "workspace:*",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@lordpluha/mfecp-vite": "workspace:*",
+    "@poc/contract": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}

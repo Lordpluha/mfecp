@@ -1,21 +1,29 @@
 'use client'
 
 import {
+  type AnyProps,
   type Contract,
   createSession,
+  createTarget,
+  type EventHandlers,
+  handlerName,
   type LoadOptions,
   loadRemoteComponent,
   type MfecpError,
   type RemoteReference,
+  type ServerRendered,
   type Session,
+  shallowEqual,
+  splitProps,
 } from '@lordpluha/mfecp-core'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { type EventHandlers, handlerName, isHandler } from './props.js'
 
-export type { EventHandlers } from './props.js'
+export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
-  /** Shown on the server and until the remote has rendered. */
+  /** Result of `renderRemoteComponent`. Read once, on the first render. */
+  ssr?: ServerRendered
+  /** Shown until the remote has rendered, unless `ssr` is given. */
   fallback?: ReactNode
   /** Shown when the remote fails to load, mount or render. */
   errorFallback?: ReactNode | ((error: MfecpError, retry: () => void) => ReactNode)
@@ -29,33 +37,23 @@ export type RemoteProps<C extends Contract> = C['props'] &
   }
 
 type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpError }
-type AnyProps = Record<string, unknown>
 
 const LOADING: Status = { state: 'loading' }
 
-function shallowEqual(a: AnyProps, b: AnyProps) {
-  const keys = Object.keys(a)
-  return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]))
-}
-
-function splitProps(all: AnyProps) {
-  const props: AnyProps = {}
-  const handlers: AnyProps = {}
-  for (const [key, value] of Object.entries(all)) (isHandler(key, value) ? handlers : props)[key] = value
-  return { props, handlers }
-}
-
 /**
  * Turns a remote component into a React component with typed props and event handlers.
- * Call it at module scope. It works in a Next.js Client Component: the server renders `fallback`.
+ * Call it at module scope. In Next.js that is a Client Component.
+ * The server renders `ssr` if given, and `fallback` otherwise.
  */
 export function createRemoteComponent<C extends Contract>(reference: RemoteReference, options: LoadOptions = {}) {
-  function Remote({ fallback = null, errorFallback = null, ...rest }: RemoteSlots & AnyProps) {
+  function Remote({ ssr, fallback = null, errorFallback = null, ...rest }: RemoteSlots & AnyProps) {
     const { props, handlers } = splitProps(rest)
     const host = useRef<HTMLDivElement>(null)
     const session = useRef<Session<C>>(null)
     const latest = useRef({ props, handlers })
-    const [status, setStatus] = useState(LOADING)
+    const taken = useRef(false)
+    const [rendered] = useState(ssr)
+    const [status, setStatus] = useState<Status>(rendered ? { state: 'ready' } : LOADING)
     const [attempt, setAttempt] = useState(0)
 
     // Handlers are read when an event arrives, so an inline handler never causes a remote update.
@@ -67,11 +65,14 @@ export function createRemoteComponent<C extends Contract>(reference: RemoteRefer
 
     useEffect(() => {
       // A fresh element per mount: Strict Mode remounts before the previous unmount has finished.
-      const target = document.createElement('div')
-      host.current?.append(target)
+      if (!host.current) return
+      const first = taken.current ? undefined : rendered
+      taken.current = true
+      const target = createTarget(host.current, first)
       const current = createSession<C>({
         target,
         props: latest.current.props as C['props'],
+        ssr: first as ServerRendered<C> | undefined,
         load: () => loadRemoteComponent<C>(reference, options),
         timeoutMs: options.timeoutMs,
         onReady: () => setStatus({ state: 'ready' }),
@@ -87,7 +88,7 @@ export function createRemoteComponent<C extends Contract>(reference: RemoteRefer
         current.dispose()
         target.remove()
       }
-    }, [attempt])
+    }, [attempt, rendered])
 
     const retry = () => {
       setStatus(LOADING)
@@ -99,7 +100,12 @@ export function createRemoteComponent<C extends Contract>(reference: RemoteRefer
         {status.state === 'loading' && fallback}
         {status.state === 'failed' &&
           (typeof errorFallback === 'function' ? errorFallback(status.error, retry) : errorFallback)}
-        <div ref={host} data-mfecp={reference.name} hidden={status.state !== 'ready'} />
+        <div
+          ref={host}
+          data-mfecp={reference.name}
+          hidden={status.state !== 'ready'}
+          {...(rendered && { dangerouslySetInnerHTML: { __html: rendered.markup }, suppressHydrationWarning: true })}
+        />
       </>
     )
   }

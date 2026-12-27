@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install)",
+      "Bash(pnpm run setup)",
+      "Bash(pnpm run verify)",
+      "Bash(pnpm build)",
+      "Bash(pnpm build:packages)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:install)",
+      "Bash(pnpm e2e)",
+      "Bash(pnpm e2e:dev)"
+    ],
+    "ask": ["Bash(pnpm publish:*)", "Bash(npm publish:*)", "Bash(gh release:*)", "Bash(gh workflow run:*)"]
+  }
+}

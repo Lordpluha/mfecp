@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-vite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vite plugins that build and serve components exposed through MFECP.",
   "license": "Apache-2.0",
   "repository": {
@@ -13,17 +13,21 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./client.d.ts"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "client.d.ts"
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
     "access": "restricted"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "rm -rf dist && tsc",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

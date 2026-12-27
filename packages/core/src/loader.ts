@@ -23,7 +23,14 @@ export interface LoadOptions {
 export const DEFAULT_TIMEOUT_MS = 10_000
 
 // One comment covers both webpack and Turbopack: leave the import to the browser.
+// Stryker disable next-line ArrowFunction: only the browser tests can load a module over HTTP.
 const nativeImport = (url: string): Promise<unknown> => import(/* webpackIgnore: true */ /* @vite-ignore */ url)
+
+// Browsers hide the reason of a cross-origin failure from scripts, so name the usual one.
+const corsHint = (url: string) =>
+  typeof location !== 'undefined' && new URL(url).origin !== location.origin
+    ? `; if it is reachable, check that it sends Access-Control-Allow-Origin for ${location.origin}`
+    : ''
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -50,41 +57,46 @@ export function parseManifest(value: unknown, url: string): Manifest {
         isRecord(item) &&
         typeof item.entry === 'string' &&
         Array.isArray(item.css) &&
-        item.css.every((href) => typeof href === 'string'),
+        item.css.every((href) => typeof href === 'string') &&
+        (item.render === undefined || typeof item.render === 'string'),
     )
   if (!valid) throw new MfecpError('MANIFEST_INVALID', `${url} does not match the manifest schema`)
   return value as unknown as Manifest
 }
 
-const manifests = new Map<string, Promise<Manifest>>()
+const manifests = new Map<string, { manifest: Promise<Manifest>; expires: number }>()
+
+// A page keeps one version of a remote for its lifetime. A server lives through many deployments.
+const SERVER_TTL_MS = 10_000
 
 async function fetchManifest(url: string, timeoutMs: number): Promise<Manifest> {
   let body: unknown
   try {
     const response = await fetch(url, {
       credentials: 'omit',
-      cache: 'no-cache',
+      // Servers have no HTTP cache here, and Next.js would take the option as a ban on static rendering.
+      ...(typeof window !== 'undefined' && { cache: 'no-cache' as const }),
       signal: AbortSignal.timeout(timeoutMs),
     })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     body = await response.json()
   } catch (error) {
-    throw new MfecpError('MANIFEST_UNAVAILABLE', `cannot load ${url}`, error)
+    throw new MfecpError('MANIFEST_UNAVAILABLE', `cannot load ${url}${corsHint(url)}`, error)
   }
   return parseManifest(body, url)
 }
 
-/** Loads a manifest once per page. Failures are not cached, so a retry fetches again. */
+/** Loads a manifest once per page, or every few seconds on a server. Failures are not cached, so a retry fetches again. */
 export function loadManifest(url: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<Manifest> {
   const cached = manifests.get(url)
-  if (cached) return cached
+  if (cached && cached.expires > Date.now()) return cached.manifest
   const pending = fetchManifest(url, timeoutMs)
-  manifests.set(url, pending)
+  manifests.set(url, { manifest: pending, expires: typeof window === 'undefined' ? Date.now() + SERVER_TTL_MS : Infinity })
   pending.catch(() => manifests.delete(url))
   return pending
 }
 
-function resolveAsset(href: string, manifestUrl: string): string {
+export function resolveAsset(href: string, manifestUrl: string): string {
   const url = new URL(href, manifestUrl)
   if (url.origin !== new URL(manifestUrl).origin)
     throw new MfecpError('ORIGIN_REFUSED', `${url.href} is not on the origin of ${manifestUrl}`)
@@ -122,24 +134,37 @@ function assertRemoteComponent(module: unknown, url: string): RemoteComponent {
   return component as unknown as RemoteComponent
 }
 
+export async function findComponent(
+  { manifest: url, name }: RemoteReference,
+  timeoutMs: number,
+): Promise<ManifestComponent> {
+  const manifest = await loadManifest(url, timeoutMs)
+  const item = Object.hasOwn(manifest.components, name) ? manifest.components[name] : undefined
+  if (!item) throw new MfecpError('COMPONENT_UNKNOWN', `${manifest.name} does not expose "${name}"`)
+  return item
+}
+
+const entries = new WeakMap<object, string>()
+
+/** URL of the module that a loaded component came from. */
+export const entryOf = (component: object) => entries.get(component)
+
 export async function loadRemoteComponent<C extends Contract>(
-  { manifest: manifestUrl, name }: RemoteReference,
+  reference: RemoteReference,
   { timeoutMs = DEFAULT_TIMEOUT_MS, importModule = nativeImport }: LoadOptions = {},
 ): Promise<RemoteComponent<C>> {
-  const manifest = await loadManifest(manifestUrl, timeoutMs)
-  const item: ManifestComponent | undefined = Object.hasOwn(manifest.components, name)
-    ? manifest.components[name]
-    : undefined
-  if (!item) throw new MfecpError('COMPONENT_UNKNOWN', `${manifest.name} does not expose "${name}"`)
-
+  const item = await findComponent(reference, timeoutMs)
+  const manifestUrl = reference.manifest
   const entry = resolveAsset(item.entry, manifestUrl)
   const css = item.css.map((href) => resolveAsset(href, manifestUrl))
   const [module] = await Promise.all([
     importModule(entry).catch((error: unknown) => {
-      throw new MfecpError('ENTRY_UNAVAILABLE', `cannot import ${entry}`, error)
+      throw new MfecpError('ENTRY_UNAVAILABLE', `cannot import ${entry}${corsHint(entry)}`, error)
     }),
     ...css.map(loadStylesheet),
   ])
   // The compile-time contract is a claim about the remote; only its shape is checked here.
-  return assertRemoteComponent(module, entry) as unknown as RemoteComponent<C>
+  const component = assertRemoteComponent(module, entry)
+  entries.set(component, entry)
+  return component as unknown as RemoteComponent<C>
 }

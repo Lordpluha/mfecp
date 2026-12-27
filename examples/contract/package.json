@@ -1,0 +1,6 @@
+{
+  "name": "@poc/contract",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts" }
+}

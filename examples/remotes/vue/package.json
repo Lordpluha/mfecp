@@ -1,0 +1,23 @@
+{
+  "name": "@poc/remote-vue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4211 --strictPort",
+    "build": "vite build && vite build --ssr virtual:mfecp-server --outDir dist-server",
+    "start": "node ../../serve/index.ts 4211",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-vue": "workspace:*",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@lordpluha/mfecp-vite": "workspace:*",
+    "@poc/contract": "workspace:*",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vue-tsc": "^3.4.5"
+  }
+}

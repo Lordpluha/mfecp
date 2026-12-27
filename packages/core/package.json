@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MFECP component contract, remote loader and mount session. No framework.",
   "license": "Apache-2.0",
   "repository": {
@@ -14,6 +14,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
     }
   },
   "files": [
@@ -24,11 +28,15 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "build": "rm -rf dist && tsc",
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run",
+    "test:mutation": "stryker run"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

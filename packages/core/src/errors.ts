@@ -8,6 +8,7 @@ export type MfecpErrorCode =
   | 'ENTRY_INVALID'
   | 'TIMEOUT'
   | 'REMOTE_FAILED'
+  | 'RENDER_FAILED'
 
 export class MfecpError extends Error {
   readonly code: MfecpErrorCode

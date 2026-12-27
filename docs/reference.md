@@ -1,0 +1,99 @@
+# API reference
+
+## Contract
+
+```ts
+interface Contract {
+  props: object // plain data
+  events: object // name -> payload
+}
+```
+
+An event `addToCart` becomes the handler `onAddToCart`. A function-valued prop named `on` plus a capital letter is
+therefore always taken for an event handler. The names `ssr`, `fallback` and `errorFallback` are reserved.
+
+## Hosts: `@lordpluha/mfecp-<framework>/host`
+
+### `createRemoteComponent<C>(reference, options?)`
+
+| Parameter | Meaning |
+| --- | --- |
+| `reference.manifest` | Absolute URL of the manifest |
+| `reference.name` | Component name in the manifest |
+| `options.timeoutMs` | Budget for loading and mounting. Default 10000 |
+| `options.importModule` | Replaces the native `import()`, for tests and custom loaders |
+
+Besides the contract's props and handlers, the component accepts:
+
+| | React | Vue | Svelte | Angular |
+| --- | --- | --- | --- | --- |
+| Loading | `fallback` | slot `fallback` | snippet `fallback` | `<ng-template #fallback>` |
+| Failure, with `error` and `retry` | `errorFallback` | slot `errorFallback` | snippet `errorFallback` | `<ng-template #errorFallback>` |
+| Server-rendered HTML | `ssr` | `ssr` | `ssr` | `[ssr]` |
+
+## Host servers: `@lordpluha/mfecp-<framework>/server`
+
+### `renderRemoteComponent<C>(reference, props, options?)`
+
+Resolves to a `ServerRendered` object for the `ssr` prop, or to `undefined`. Options: `timeoutMs` (2000),
+`headers`, `onError` (`console.error`). See [Server rendering](guides/ssr.md).
+
+## Remotes: `@lordpluha/mfecp-<framework>/remote`
+
+`exposeReact`, `exposeVue`, `exposeSvelte` and `exposeAngular` take a component and:
+
+| Option | Meaning |
+| --- | --- |
+| `name` | Component name, for error messages |
+| `events` | `{ eventName: true }` for every event. TypeScript reports missing and unknown names |
+| `setup(app)` | Vue only: install plugins |
+| `providers` | Angular only |
+
+## Remote servers: `@lordpluha/mfecp-<framework>/server`
+
+`createRenderHandler({ Name: exposed })` returns `(request: Request) => Promise<Response>`.
+With the Vite plugin, use the ready-made `handler` from `virtual:mfecp-server`.
+
+## `@lordpluha/mfecp-vite`
+
+| Export | Use |
+| --- | --- |
+| `mfecp(options)` | A plain Vite app: development and build |
+| `mfecpDev(options)` | Main config of a framework that owns the client build |
+| `mfecpBuild(options)` | Separate config that builds only the exposed components |
+
+| Option | Meaning |
+| --- | --- |
+| `name`, `version` | Written to the manifest |
+| `exposes` | `{ Name: './path/to/module' }`. The default export must come from an `expose…` function |
+| `hosts` | Extra origins allowed by the dev and preview servers. See [CORS](guides/cors.md) |
+| `server` | Path of the render endpoint. Turns on server rendering |
+| `origin` | Public origin of the remote. Builds with `server` require it |
+| `base` | `mfecpBuild` only: public base path of the app. Default `/` |
+
+| Virtual module | Exports |
+| --- | --- |
+| `virtual:mfecp-assets` | `publicUrl(path)`. See [Images and static files](guides/assets.md) |
+| `virtual:mfecp-server` | `handler`, also as default |
+
+The plugin sets `server.origin`, `server.cors` and `optimizeDeps.entries` in development, and
+`experimental.renderBuiltUrl`, `output.codeSplitting` and the constant `__MFECP_HYDRATE__` in builds. Your own values are kept.
+
+## Error codes
+
+A failure reaches the host once, as an `MfecpError` with `code` and `cause`.
+
+| Code | Meaning | Look at |
+| --- | --- | --- |
+| `MANIFEST_UNAVAILABLE` | The manifest cannot be loaded | URL, server, [CORS](guides/cors.md#checking-it) |
+| `MANIFEST_INVALID` | It has the wrong shape | Whether the URL returns an HTML page |
+| `PROTOCOL_UNSUPPORTED` | Host and remote use different protocol versions | Package versions on both sides |
+| `COMPONENT_UNKNOWN` | The manifest does not list the component | `exposes` and `name` |
+| `ORIGIN_REFUSED` | A file is on another origin than the manifest | `base` of the remote |
+| `ENTRY_UNAVAILABLE` | A module or stylesheet cannot be loaded | CORS, or files removed by a deployment |
+| `ENTRY_INVALID` | The module has no valid default export | The exposed module |
+| `TIMEOUT` | Not mounted within `timeoutMs` | Network, slow start |
+| `REMOTE_FAILED` | The component threw while mounting, rendering or updating | `error.cause` |
+| `RENDER_FAILED` | Server rendering failed. Only passed to `onError` | Log of the remote's server |
+
+An error in an event handler inside the remote is logged and does not remove the component.

@@ -1,23 +1,31 @@
 {
   "name": "mfecp-workspace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
+    "setup": "pnpm install && pnpm build:packages && pnpm --filter @poc/e2e exec playwright install chromium",
     "build:packages": "pnpm --filter \"./packages/*\" run build",
-    "build": "pnpm build:packages && pnpm --filter \"./examples/**\" run build",
+    "build": "pnpm build:packages && pnpm --filter \"./examples/remotes/*\" run build && node examples/serve/with-remotes.ts pnpm --filter \"./examples/hosts/*\" run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm --filter \"./packages/*\" run --if-present test",
-    "poc:dev": "pnpm build:packages && pnpm --parallel --filter \"./examples/next-tanstack-start/*-*\" run dev",
-    "poc:start": "pnpm --parallel --filter \"./examples/next-tanstack-start/*-*\" run start",
+    "test:mutation": "pnpm --filter @lordpluha/mfecp-core run test:mutation",
     "e2e": "pnpm --filter @poc/e2e run e2e",
     "e2e:dev": "pnpm --filter @poc/e2e run e2e:dev",
     "changeset": "changeset",
-    "changeset:version": "changeset version && node scripts/sync-root-version.mjs"
+    "changeset:version": "changeset version && node scripts/sync-root-version.mjs",
+    "test:install": "node scripts/test-install.mjs",
+    "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm test:mutation && pnpm e2e && pnpm e2e:dev && pnpm test:install",
+    "examples:csr": "pnpm build:packages && pnpm --parallel --filter \"./examples/remotes/*\" --filter \"./examples/hosts/{react,vue,svelte,angular}\" run dev",
+    "examples:ssr": "pnpm build:packages && pnpm --parallel --filter \"./examples/remotes/*\" --filter \"./examples/hosts/{next,tanstack,sveltekit,nuxt,angular-ssr}\" run dev"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3"
-  }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "author": "Vladyslav Tesliuk"
 }
