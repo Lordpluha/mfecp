@@ -33,7 +33,7 @@ export type RemoteProps<C extends Contract> = C['props'] &
  * Call it at module scope. The server renders `ssr` if given, and the `fallback` snippet otherwise.
  */
 export function createRemoteComponent<C extends Contract>(
-  reference: RemoteReference,
+  reference: RemoteReference<C>,
   options: LoadOptions = {},
 ): Component<RemoteProps<C>> {
   // A Svelte component is a function. `all` stays the live props object, so updates keep flowing.

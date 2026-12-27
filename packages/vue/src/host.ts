@@ -54,7 +54,7 @@ function readAttrs(attrs: AnyProps) {
  * Call it at module scope. The server renders `ssr` if given, and the `fallback` slot otherwise.
  */
 export function createRemoteComponent<C extends Contract>(
-  reference: RemoteReference,
+  reference: RemoteReference<C>,
   options: LoadOptions = {},
 ): RemoteVueComponent<C> {
   return defineComponent({

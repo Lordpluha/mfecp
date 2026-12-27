@@ -21,7 +21,7 @@ export interface RenderOptions {
  * server costs the page its server-rendered HTML and nothing else.
  */
 export async function renderRemoteComponent<C extends Contract>(
-  reference: RemoteReference,
+  reference: RemoteReference<C>,
   props: C['props'],
   { timeoutMs = 2_000, headers, onError = console.error }: RenderOptions = {},
 ): Promise<ServerRendered<C> | undefined> {

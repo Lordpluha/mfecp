@@ -28,7 +28,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
     "typecheck": "tsc --noEmit -p test",
     "test": "vitest run",
     "test:mutation": "stryker run"

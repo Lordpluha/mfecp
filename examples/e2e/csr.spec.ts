@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { expect, type Page, test } from '@playwright/test'
 import { CSR_HOSTS, dev, REMOTES } from './servers.ts'
 
@@ -136,4 +138,13 @@ for (const [remote, source] of Object.entries(SOURCES))
     } finally {
       await writeFile(file, original)
     }
+  })
+
+for (const [remote, port] of Object.entries(REMOTES))
+  test(`${remote} publishes the same contract as the others`, async () => {
+    const manifest = (port: number) => `http://localhost:${port}/mfecp/manifest.json`
+    const cli = '../../packages/cli/dist/cli.js'
+    // Rejects unless the exit code is 0.
+    const { stdout } = await promisify(execFile)('node', [cli, 'check', manifest(REMOTES.react), manifest(port)])
+    expect(stdout).toBe('Compatible\n')
   })

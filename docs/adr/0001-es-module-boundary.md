@@ -18,7 +18,7 @@ is a `RemoteComponent`: `protocol`, `meta` and `mount(target, context)`. The hos
 
 | Option | Why not |
 | --- | --- |
-| Custom elements | One global tag registry, so two versions of a component collide. No standard channel for mount errors or version negotiation. Properties set before upgrade need care. Still a valid way to *consume* a remote. |
+| Custom elements | They leave loading, versions, types, errors and server rendering open. Mount errors do not reach the host, and properties set before the definition are lost. Name collisions are solved only in browsers with scoped registries. Still a valid way to *consume* a remote. See the [comparison](../research/custom-elements.md). |
 | Module Federation build plugin | `nextjs-mf` does not support the App Router and is being retired. It would couple the protocol to a bundler. |
 | Module Federation runtime | Works, and allows sharing React. It adds a dependency the PoC does not need. Can become a loader through `importModule`. |
 | Rendering in the host's React tree | Gives context and children, but only between compatible React versions, so it cannot be the general contract. |
@@ -34,4 +34,4 @@ is a `RemoteComponent`: `protocol`, `meta` and `mount(target, context)`. The hos
 ## Evidence
 
 `examples`: nine hosts with six remotes each, across React, Vue, Svelte and Angular.
-A comparison with custom elements plus generated wrappers is still missing.
+The comparison with custom elements was run in Chromium, see [research](../research/custom-elements.md).

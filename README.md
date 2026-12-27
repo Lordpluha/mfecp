@@ -19,6 +19,9 @@ separately, in whatever framework they use, as if it were a local, typed compone
 The host needs no bundler plugin and does not share a framework copy with the remote. Both can be
 deployed, upgraded and rolled back on their own.
 
+The remote also publishes the types of its contract. `mfecp pull` brings them into the host, and `mfecp check` finds
+incompatible changes before a deployment.
+
 ## What works
 
 Each cell is covered by browser tests, in production and development mode.
@@ -79,6 +82,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | Build a first remote and host | [Getting started](docs/getting-started.md) |
 | Install with pnpm, Yarn or Bun, or in CI | [Installation](docs/guides/installation.md) |
 | See the code for my framework | [Frameworks](docs/guides/frameworks.md) |
+| Share a contract and check compatibility | [Contracts](docs/guides/contracts.md) |
 | Render remotes on the server: SSR, SSG, ISR | [Server rendering](docs/guides/ssr.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
@@ -97,6 +101,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | [`@lordpluha/mfecp-svelte`](packages/svelte) | Svelte adapter |
 | [`@lordpluha/mfecp-angular`](packages/angular) | Angular adapter |
 | [`@lordpluha/mfecp-vite`](packages/vite) | Vite plugin that builds and serves the components of a remote |
+| [`@lordpluha/mfecp-cli`](packages/cli) | Pulls the contracts of a remote and finds incompatible changes |
 | [`@lordpluha/mfecp-core`](packages/core) | Contract types, loader, mount session, render endpoint. No framework |
 
 ## Limits to know first
@@ -104,7 +109,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 - **It is not a sandbox.** A remote runs with all rights of the page. Load only remotes you trust.
 - **Each remote brings its framework.** Two React remotes load React twice, see [Size](docs/guides/size.md).
 - **No children, slots or context across the boundary.** Only props and events.
-- **Props are not validated at runtime.** The types are a promise between teams.
+- **Props are not validated at runtime.** `mfecp check` compares the types before a deployment.
 - **Styles are not isolated** beyond what CSS Modules or scoped styles do.
 
 ## License
