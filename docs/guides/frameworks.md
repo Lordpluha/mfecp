@@ -184,7 +184,8 @@ import { handler } from '../../../../.mfecp/server.js'
 export const POST = (request: Request) => handler(request)
 ```
 
-`server.js` contains its own React, because the one that Next.js gives to route handlers cannot render to HTML.
+For type checks before the first build, declare the module as in
+[`mfecp-server.d.ts`](../../examples/remotes/next/mfecp-server.d.ts). `server.js` contains its own React, because the one that Next.js gives to route handlers cannot render to HTML.
 
 - In development, run both builds with `--watch` and reload the host's page after a change. There is no HMR. The
   second one also needs `--bypass-lock`, see the scripts of [`remotes/next`](../../examples/remotes/next/package.json).
