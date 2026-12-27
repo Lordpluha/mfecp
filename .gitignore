@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.build/
 .next/
 .output/
 .nitro/
@@ -18,3 +19,4 @@ examples/hosts/sveltekit/build/
 .claude/settings.local.json
 reports/
 .stryker-tmp/
+packages/cli/test/.tmp-*/

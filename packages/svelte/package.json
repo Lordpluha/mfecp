@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-svelte",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Svelte adapter for MFECP: consume remote components and expose your own.",
   "license": "Apache-2.0",
   "repository": {
@@ -33,7 +33,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "rm -rf dist && svelte-package -i src -o dist",
+    "build": "rm -rf .build && svelte-package -i src -o .build && rm -rf dist && mv .build dist",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {

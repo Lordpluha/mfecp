@@ -229,7 +229,7 @@ importers:
     devDependencies:
       '@angular/build':
         specifier: ^22.3.2
-        version: 22.3.2(c22451ab4708dfee39c19840f5ee6fdb)
+        version: 22.3.2(226776c9422a8c974cdc710c48c9e735)
       '@angular/cli':
         specifier: ^22.3.2
         version: 22.3.2(@types/node@26.6.12)(chokidar@6.0.0)
@@ -281,7 +281,7 @@ importers:
     devDependencies:
       '@angular/build':
         specifier: ^22.3.2
-        version: 22.3.2(c22451ab4708dfee39c19840f5ee6fdb)
+        version: 22.3.2(226776c9422a8c974cdc710c48c9e735)
       '@angular/cli':
         specifier: ^22.3.2
         version: 22.3.2(@types/node@26.6.12)(chokidar@6.0.0)
@@ -541,10 +541,10 @@ importers:
     devDependencies:
       '@analogjs/vite-plugin-angular':
         specifier: ^3.2.1
-        version: 3.2.1(@angular/build@22.3.2(c22451ab4708dfee39c19840f5ee6fdb))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 3.2.1(@angular/build@22.3.2(226776c9422a8c974cdc710c48c9e735))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       '@angular/build':
         specifier: ^22.3.2
-        version: 22.3.2(c22451ab4708dfee39c19840f5ee6fdb)
+        version: 22.3.2(226776c9422a8c974cdc710c48c9e735)
       '@angular/compiler-cli':
         specifier: ^22.3.4
         version: 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
@@ -780,6 +780,22 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/cli:
+    dependencies:
+      '@lordpluha/mfecp-core':
+        specifier: workspace:^
+        version: link:../core
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/core:
     devDependencies:
       '@stryker-mutator/core':
@@ -841,6 +857,9 @@ importers:
 
   packages/vite:
     dependencies:
+      '@lordpluha/mfecp-cli':
+        specifier: workspace:^
+        version: link:../cli
       '@lordpluha/mfecp-core':
         specifier: workspace:^
         version: link:../core
@@ -6895,7 +6914,7 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@analogjs/vite-plugin-angular@3.2.1(@angular/build@22.3.2(c22451ab4708dfee39c19840f5ee6fdb))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@analogjs/vite-plugin-angular@3.2.1(@angular/build@22.3.2(226776c9422a8c974cdc710c48c9e735))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       es-toolkit: 1.54.0
       magic-string: 0.30.21
@@ -6905,7 +6924,7 @@ snapshots:
       rolldown: 1.6.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@angular/build': 22.3.2(c22451ab4708dfee39c19840f5ee6fdb)
+      '@angular/build': 22.3.2(226776c9422a8c974cdc710c48c9e735)
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
   '@angular-devkit/architect@0.2203.2(chokidar@6.0.0)':
@@ -6936,7 +6955,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@angular/build@22.3.2(c22451ab4708dfee39c19840f5ee6fdb)':
+  '@angular/build@22.3.2(226776c9422a8c974cdc710c48c9e735)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2203.2(chokidar@6.0.0)
@@ -6979,7 +6998,7 @@ snapshots:
       lmdb: 3.5.9
       postcss: 8.5.35
       rollup: 4.71.1
-      vitest: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -13025,27 +13044,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.12
       happy-dom: 21.0.4
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.5.3
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.6
-      tinyexec: 1.6.0
-      tinyglobby: 0.2.17
-      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 26.6.12
     transitivePeerDependencies:
       - msw
 

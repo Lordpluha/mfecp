@@ -20,8 +20,11 @@ therefore always taken for an event handler. The names `ssr`, `fallback` and `er
 | --- | --- |
 | `reference.manifest` | Absolute URL of the manifest |
 | `reference.name` | Component name in the manifest |
+| `reference.contract` | Contract number the host was written for. Without it any is accepted |
 | `options.timeoutMs` | Budget for loading and mounting. Default 10000 |
 | `options.importModule` | Replaces the native `import()`, for tests and custom loaders |
+
+`mfecp pull` writes such references, and then `C` is inferred. See [Contracts](guides/contracts.md).
 
 Besides the contract's props and handlers, the component accepts:
 
@@ -65,7 +68,8 @@ With the Vite plugin, use the ready-made `handler` from `virtual:mfecp-server`.
 | Option | Meaning |
 | --- | --- |
 | `name`, `version` | Written to the manifest |
-| `exposes` | `{ Name: './path/to/module' }`. The default export must come from an `expose…` function |
+| `exposes` | `{ Name: './path/to/module' }`. The default export must come from an `expose…` function. With a contract number: `{ Name: { entry, contract: 2 } }` |
+| `types` | Publish the contracts' types. Default `true`. See [Contracts](guides/contracts.md) |
 | `hosts` | Extra origins allowed by the dev and preview servers. See [CORS](guides/cors.md) |
 | `server` | Path of the render endpoint. Turns on server rendering |
 | `origin` | Public origin of the remote. Builds with `server` require it |
@@ -79,6 +83,16 @@ With the Vite plugin, use the ready-made `handler` from `virtual:mfecp-server`.
 The plugin sets `server.origin`, `server.cors` and `optimizeDeps.entries` in development, and
 `experimental.renderBuiltUrl`, `output.codeSplitting` and the constant `__MFECP_HYDRATE__` in builds. Your own values are kept.
 
+## `@lordpluha/mfecp-cli`
+
+| Command | Use |
+| --- | --- |
+| `mfecp pull <manifest> --out <file.ts>` | Writes contracts and references of a remote |
+| `mfecp check <used> <offered>` | Exits with 1 if a host written for `used` would break with `offered` |
+
+A manifest is a URL or a path. `check` also takes files written by `pull`. The functions `pull`, `check` and
+`describeExposed` can be imported.
+
 ## Error codes
 
 A failure reaches the host once, as an `MfecpError` with `code` and `cause`.
@@ -89,6 +103,7 @@ A failure reaches the host once, as an `MfecpError` with `code` and `cause`.
 | `MANIFEST_INVALID` | It has the wrong shape | Whether the URL returns an HTML page |
 | `PROTOCOL_UNSUPPORTED` | Host and remote use different protocol versions | Package versions on both sides |
 | `COMPONENT_UNKNOWN` | The manifest does not list the component | `exposes` and `name` |
+| `CONTRACT_MISMATCH` | The remote offers another contract number than the host was written for | [Contracts](guides/contracts.md) |
 | `ORIGIN_REFUSED` | A file is on another origin than the manifest | `base` of the remote |
 | `ENTRY_UNAVAILABLE` | A module or stylesheet cannot be loaded | CORS, or files removed by a deployment |
 | `ENTRY_INVALID` | The module has no valid default export | The exposed module |

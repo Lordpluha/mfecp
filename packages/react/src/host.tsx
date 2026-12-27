@@ -45,7 +45,7 @@ const LOADING: Status = { state: 'loading' }
  * Call it at module scope. In Next.js that is a Client Component.
  * The server renders `ssr` if given, and `fallback` otherwise.
  */
-export function createRemoteComponent<C extends Contract>(reference: RemoteReference, options: LoadOptions = {}) {
+export function createRemoteComponent<C extends Contract>(reference: RemoteReference<C>, options: LoadOptions = {}) {
   function Remote({ ssr, fallback = null, errorFallback = null, ...rest }: RemoteSlots & AnyProps) {
     const { props, handlers } = splitProps(rest)
     const host = useRef<HTMLDivElement>(null)

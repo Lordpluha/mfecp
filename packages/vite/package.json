@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-vite",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Vite plugins that build and serve components exposed through MFECP.",
   "license": "Apache-2.0",
   "repository": {
@@ -27,10 +27,11 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@lordpluha/mfecp-cli": "workspace:^",
     "@lordpluha/mfecp-core": "workspace:^"
   },
   "peerDependencies": {

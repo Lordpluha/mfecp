@@ -2,6 +2,7 @@ import { once } from 'node:events'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { describeExposed } from '@lordpluha/mfecp-cli'
 import { type Manifest, PROTOCOL_VERSION } from '@lordpluha/mfecp-core'
 import { defaultAllowedOrigins, type Plugin, type ResolvedConfig, type Rolldown, type UserConfig } from 'vite'
 
@@ -9,8 +10,13 @@ export interface MfecpOptions {
   /** Remote name, used in the manifest and in error messages. */
   name: string
   version: string
-  /** Component name -> module whose default export implements the component contract. */
-  exposes: Record<string, string>
+  /**
+   * Component name -> module whose default export implements the component contract. Raise `contract`,
+   * which starts at 1, with a change that breaks hosts.
+   */
+  exposes: Record<string, string | { entry: string; contract?: number }>
+  /** Publish the contracts' types next to the manifest, for `mfecp pull` and `mfecp check`. Default true. */
+  types?: boolean
   /**
    * Origins of the pages that load this remote, such as `https://shop.example.com`.
    * Adds them to the CORS list of `vite` and `vite preview`; `localhost` is always on it.
@@ -31,6 +37,25 @@ export interface MfecpOptions {
   base?: string
 }
 
+/** Options with one form of `exposes`. */
+interface Resolved extends Omit<MfecpOptions, 'exposes'> {
+  exposes: Record<string, string>
+  contracts: Record<string, number | undefined>
+}
+
+function resolveOptions(options: MfecpOptions): Resolved {
+  const items = Object.entries(options.exposes).map(([name, item]) => [name, typeof item === 'string' ? { entry: item } : item] as const)
+  return {
+    ...options,
+    exposes: Object.fromEntries(items.map(([name, item]) => [name, item.entry])),
+    contracts: Object.fromEntries(items.map(([name, item]) => [name, item.contract])),
+  }
+}
+
+const typesFile = (name: string) => `${encodeURIComponent(name)}.d.ts`
+/** A JavaScript module has no types to publish. */
+const hasTypes = ({ types = true, exposes }: Resolved, name: string) => types && /\.[mc]?tsx?$/.test(exposes[name]!)
+
 const ASSETS = 'virtual:mfecp-assets'
 const SERVER = 'virtual:mfecp-server'
 const CORE_SERVER = fileURLToPath(import.meta.resolve('@lordpluha/mfecp-core/server'))
@@ -39,10 +64,11 @@ const DEV_BASE = '/mfecp/'
 const VIRTUAL = 'virtual:mfecp/'
 const PREAMBLE = `${VIRTUAL}react-refresh`
 
-function createManifest({ name, version, server }: MfecpOptions, components: Manifest['components']) {
+function createManifest({ name, version, server, contracts }: Resolved, components: Manifest['components']) {
   const items = Object.entries(components).map(([key, item]) => [
     key,
-    server ? { ...item, render: joinUrl('/', server, encodeURIComponent(key)) } : item,
+    // JSON leaves out what is undefined.
+    { ...item, contract: contracts[key], render: server && joinUrl('/', server, encodeURIComponent(key)) },
   ])
   const manifest: Manifest = { protocol: PROTOCOL_VERSION, name, version, components: Object.fromEntries(items) }
   return JSON.stringify(manifest, null, 2)
@@ -70,7 +96,7 @@ const joinUrl = (...parts: string[]) => parts.join('/').replace(/(?<!:)\/{2,}/g,
  * What every mode needs: `virtual:mfecp-assets`, `virtual:mfecp-server`, and absolute asset URLs in
  * server-rendered HTML, because that HTML is inserted into pages of another origin.
  */
-function mfecpShared(options: MfecpOptions, publicBase?: string): Plugin {
+function mfecpShared(options: Resolved, publicBase?: string): Plugin {
   const RELATIVE_ROOT = '__MFECP_RELATIVE_ROOT__'
   let config: ResolvedConfig
   return {
@@ -142,7 +168,7 @@ const splitFramework = (output: Rolldown.OutputOptions | Rolldown.OutputOptions[
     : { codeSplitting: { groups: [{ name: 'framework', test: FRAMEWORK }] } }
 
 /** Lists the exposed entry chunks of a finished bundle, with URLs relative to the manifest. */
-function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOptions, manifestFile: string) {
+function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: Resolved, manifestFile: string) {
   const toUrl = (file: string) => {
     const path = posix.relative(posix.dirname(manifestFile), file)
     return path.startsWith('.') ? path : `./${path}`
@@ -166,14 +192,33 @@ function collectComponents(bundle: Rolldown.OutputBundle, { exposes }: MfecpOpti
   return components
 }
 
+/** Adds the manifest and the contracts' types to a finished bundle. */
+function emitManifest(context: Rolldown.PluginContext, bundle: Rolldown.OutputBundle, options: Resolved, root: string, manifestFile: string) {
+  const components = collectComponents(bundle, options, manifestFile)
+  for (const [name, item] of Object.entries(components)) {
+    if (!hasTypes(options, name)) continue
+    try {
+      const source = describeExposed(resolve(root, options.exposes[name]!))
+      context.emitFile({ type: 'asset', fileName: posix.join(posix.dirname(manifestFile), typesFile(name)), source })
+      item.types = `./${typesFile(name)}`
+    } catch (error) {
+      // The component itself works, so this does not stop the build. `mfecp check` reports missing types.
+      context.warn(`mfecp: no types for ${name}. ${(error as Error).message}`)
+    }
+  }
+  context.emitFile({ type: 'asset', fileName: manifestFile, source: createManifest(options, components) })
+}
+
 /**
  * For a plain Vite app: serves the exposed components in development and adds them to the app's own
  * build, next to `index.html`. The manifest is at `/mfecp/manifest.json` in both cases.
  */
-export function mfecp(options: MfecpOptions): Plugin[] {
+export function mfecp(userOptions: MfecpOptions): Plugin[] {
+  const options = resolveOptions(userOptions)
+  let root = process.cwd()
   const manifestFile = `${DEV_BASE.slice(1)}${MANIFEST}`
   return [
-    ...mfecpDev(options),
+    ...mfecpDev(userOptions),
     {
       name: 'mfecp:dev-server',
       apply: 'serve',
@@ -221,9 +266,11 @@ export function mfecp(options: MfecpOptions): Plugin[] {
           },
         } satisfies UserConfig
       },
+      configResolved(config) {
+        root = config.root
+      },
       generateBundle(_output, bundle) {
-        const components = collectComponents(bundle, options, manifestFile)
-        this.emitFile({ type: 'asset', fileName: manifestFile, source: createManifest(options, components) })
+        emitManifest(this, bundle, options, root, manifestFile)
       },
     },
   ]
@@ -234,7 +281,9 @@ export function mfecp(options: MfecpOptions): Plugin[] {
  * For frameworks that own the client build, such as TanStack Start: use it in a Vite config of its
  * own and ship the output as static files, with `mfecpDev` in the main config.
  */
-export function mfecpBuild(options: MfecpOptions): Plugin[] {
+export function mfecpBuild(userOptions: MfecpOptions): Plugin[] {
+  const options = resolveOptions(userOptions)
+  let root = process.cwd()
   const build: Plugin = {
     name: 'mfecp:build',
     apply: 'build',
@@ -251,9 +300,11 @@ export function mfecpBuild(options: MfecpOptions): Plugin[] {
         },
       },
     }),
+    configResolved(config) {
+      root = config.root
+    },
     generateBundle(_output, bundle) {
-      const components = collectComponents(bundle, options, MANIFEST)
-      this.emitFile({ type: 'asset', fileName: MANIFEST, source: createManifest(options, components) })
+      emitManifest(this, bundle, options, root, MANIFEST)
     },
   }
   return [mfecpShared(options, options.base ?? '/'), build]
@@ -264,7 +315,8 @@ export function mfecpBuild(options: MfecpOptions): Plugin[] {
  * so edits reach the host through Vite's own HMR. Also needed in builds, where it provides
  * `virtual:mfecp-assets`.
  */
-export function mfecpDev(options: MfecpOptions): Plugin[] {
+export function mfecpDev(userOptions: MfecpOptions): Plugin[] {
+  const options = resolveOptions(userOptions)
   let root = process.cwd()
   let reactRefresh = false
   const dev: Plugin = {
@@ -312,9 +364,26 @@ window.$RefreshSig$ ??= () => (type) => type`
         if (config.server.origin || config.server.host || !address || typeof address === 'string') return
         config.server.origin = `${config.server.https ? 'https' : 'http'}://localhost:${address.port}`
       })
+      for (const [name, file] of Object.entries(options.exposes))
+        if (hasTypes(options, name))
+          server.middlewares.use(DEV_BASE + typesFile(name), (_request, response) => {
+            try {
+              response.end(describeExposed(resolve(root, file)))
+            } catch (error) {
+              config.logger.warn(`mfecp: no types for ${name}. ${(error as Error).message}`)
+              response.writeHead(500).end((error as Error).message)
+            }
+          })
       server.middlewares.use(DEV_BASE + MANIFEST, (_request, response) => {
         const components = Object.fromEntries(
-          Object.keys(options.exposes).map((name) => [name, { entry: `/@id/__x00__${VIRTUAL}${name}`, css: [] }]),
+          Object.keys(options.exposes).map((name) => [
+            name,
+            {
+              entry: `/@id/__x00__${VIRTUAL}${name}`,
+              css: [],
+              types: hasTypes(options, name) ? `./${typesFile(name)}` : undefined,
+            },
+          ]),
         )
         response.setHeader('content-type', 'application/json')
         // This middleware runs before Vite's CORS handling; modules still follow `server.cors`.

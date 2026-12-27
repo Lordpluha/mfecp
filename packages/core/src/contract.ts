@@ -64,6 +64,10 @@ export interface ManifestComponent {
   css: string[]
   /** Optional render endpoint, relative to the manifest. Called by host servers, never by browsers. */
   render?: string
+  /** Raised by a change that breaks hosts. Counts as 1 when missing. */
+  contract?: number
+  /** Declaration file that exports the interface `Contract`, relative to the manifest. For tools only. */
+  types?: string
 }
 
 export interface Manifest {

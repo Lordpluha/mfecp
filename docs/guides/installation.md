@@ -7,6 +7,7 @@ The packages are private and live in GitHub Packages. Two things are needed: the
 | --- | --- |
 | Host | the adapter of its framework |
 | Remote | the adapter of its framework, plus `@lordpluha/mfecp-vite` as a dev dependency |
+| Host with TypeScript | also `@lordpluha/mfecp-cli` as a dev dependency, to [pull contracts](contracts.md) |
 
 | Package | Works with |
 | --- | --- |
