@@ -18,7 +18,7 @@
     "changeset:version": "changeset version && node scripts/sync-root-version.mjs",
     "test:install": "node scripts/test-install.mjs",
     "test:skew": "node scripts/test-skew.mjs",
-    "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm test:mutation && pnpm e2e && pnpm e2e:dev && pnpm test:install && pnpm test:skew",
+    "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm test:mutation && pnpm --filter @poc/e2e run lint:styles && pnpm e2e && pnpm e2e:dev && pnpm test:install && pnpm test:skew",
     "examples:csr": "pnpm build:packages && pnpm --parallel --filter \"./examples/remotes/*\" --filter \"./examples/hosts/{react,vue,svelte,angular}\" run dev",
     "examples:ssr": "pnpm build:packages && pnpm --parallel --filter \"./examples/remotes/*\" --filter \"./examples/hosts/{next,tanstack,sveltekit,nuxt,angular-ssr}\" run dev"
   },

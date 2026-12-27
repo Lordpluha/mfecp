@@ -110,6 +110,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | Build a remote with webpack or Rspack | [webpack and Rspack](docs/guides/webpack.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
 | Share the session, language and theme, open dialogs | [Session, language, theme and dialogs](docs/guides/environment.md) |
+| Keep global styles out of the host | [Styles](docs/guides/styles.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
 | Keep downloads small | [Size](docs/guides/size.md) |
 | Look up an option or an error code | [API reference](docs/reference.md) |
@@ -138,6 +139,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
   [How to share a session, a language and a theme](docs/guides/environment.md).
 - **Props are not validated at runtime.** `mfecp check` compares the types before a deployment.
 - **Styles are not isolated** beyond what CSS Modules or scoped styles do.
+  [How to check a remote for global styles](docs/guides/styles.md).
 
 ## License
 
