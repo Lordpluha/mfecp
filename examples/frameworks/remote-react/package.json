@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --port 4201 --strictPort",
     "build": "vite build && vite build --ssr virtual:mfecp-server --outDir dist-server",
-    "start": "node ../serve-remote.ts 4201",
+    "start": "node ../serve/index.ts 4201",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

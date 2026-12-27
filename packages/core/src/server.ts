@@ -72,8 +72,10 @@ export function createRenderHandler(
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     if (request.method !== 'POST') return json(405, { error: 'Use POST' })
-    const name = decodeURIComponent(new URL(request.url).pathname.split('/').pop() ?? '')
-    const component = Object.hasOwn(components, name) ? components[name] : undefined
+    // Compared encoded, so that a malformed path is simply unknown.
+    const segment = new URL(request.url).pathname.split('/').pop()
+    const name = Object.keys(components).find((key) => encodeURIComponent(key) === segment)
+    const component = name === undefined ? undefined : components[name]
     if (!component) return json(404, { error: 'Unknown component' })
     if (!('render' in component)) {
       console.error(new Error(`mfecp: ${name} resolved to its browser build, which cannot render`))

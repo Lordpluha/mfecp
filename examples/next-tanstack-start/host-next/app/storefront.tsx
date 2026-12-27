@@ -1,9 +1,11 @@
 'use client'
 
+import type { ServerRendered } from '@lordpluha/mfecp-react/host'
 import { useState, version } from 'react'
+import { turntable } from './catalog'
 import { OfflineCard, ProductCard } from './remotes'
 
-export function Storefront() {
+export function Storefront({ ssr }: { ssr?: ServerRendered }) {
   const [amount, setAmount] = useState(249)
   const [highlighted, setHighlighted] = useState(false)
   const [visible, setVisible] = useState(true)
@@ -29,11 +31,11 @@ export function Storefront() {
       <section data-testid="remote">
         {visible && (
           <ProductCard
-            sku="A1"
-            title="Turntable"
+            {...turntable}
             price={{ amount, currency: 'EUR' }}
             highlighted={highlighted}
             onAddToCart={({ sku, quantity }) => setCart((items) => [...items, `${quantity} × ${sku}`])}
+            ssr={ssr}
             fallback={<p>Loading the card…</p>}
             errorFallback={(error, retry) => (
               <p role="alert">

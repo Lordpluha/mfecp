@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiMfecpNameRouteImport } from './routes/api.mfecp.$name'
 import { Route as ApiStockSkuRouteImport } from './routes/api.stock.$sku'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMfecpNameRoute = ApiMfecpNameRouteImport.update({
+  id: '/api/mfecp/$name',
+  path: '/api/mfecp/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStockSkuRoute = ApiStockSkuRouteImport.update({
@@ -25,27 +31,31 @@ const ApiStockSkuRoute = ApiStockSkuRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/mfecp/$name': typeof ApiMfecpNameRoute
   '/api/stock/$sku': typeof ApiStockSkuRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/mfecp/$name': typeof ApiMfecpNameRoute
   '/api/stock/$sku': typeof ApiStockSkuRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/mfecp/$name': typeof ApiMfecpNameRoute
   '/api/stock/$sku': typeof ApiStockSkuRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/stock/$sku'
+  fullPaths: '/' | '/api/mfecp/$name' | '/api/stock/$sku'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/stock/$sku'
-  id: '__root__' | '/' | '/api/stock/$sku'
+  to: '/' | '/api/mfecp/$name' | '/api/stock/$sku'
+  id: '__root__' | '/' | '/api/mfecp/$name' | '/api/stock/$sku'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiMfecpNameRoute: typeof ApiMfecpNameRoute
   ApiStockSkuRoute: typeof ApiStockSkuRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mfecp/$name': {
+      id: '/api/mfecp/$name'
+      path: '/api/mfecp/$name'
+      fullPath: '/api/mfecp/$name'
+      preLoaderRoute: typeof ApiMfecpNameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/stock/$sku': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiMfecpNameRoute: ApiMfecpNameRoute,
   ApiStockSkuRoute: ApiStockSkuRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,18 +1,17 @@
 # @lordpluha/mfecp-vite
 
-Exposes components of a Vite application through MFECP. A host does not need this package.
-
-## Plain React + Vite
+Vite plugin for MFECP remotes: serves exposed components in development and builds them with a manifest.
+A host does not need it.
 
 ```ts
 // vite.config.ts
 import { mfecp } from '@lordpluha/mfecp-vite'
-import react from '@vitejs/plugin-react'
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [
-    react(),
+    vue(), // or the plugin of React, Svelte or Angular
     mfecp({
       name: 'reviews',
       version: '1.0.0',
@@ -22,26 +21,13 @@ export default defineConfig({
 })
 ```
 
-`vite` and `vite build` now also serve the components, with the manifest at `/mfecp/manifest.json`.
-Each exposed module has a default export made with `exposeReact` from `@lordpluha/mfecp-react/remote`.
+`vite` and `vite build` now also deliver the components, with the manifest at `/mfecp/manifest.json`.
 
-## TanStack Start and other frameworks that own the client build
-
-- `mfecpDev(options)` goes into the main config and serves the manifest in development.
-- `mfecpBuild(options)` goes into a Vite config of its own. Ship its output as static files.
-
-## CORS
-
-The host imports modules from another origin, so the remote must allow it.
-
-- **Development:** Vite allows `localhost` by default. For another host origin, or with Nitro, set `server.cors`.
-- **Production:** send `Access-Control-Allow-Origin` for `/mfecp/*` and `/assets/*`.
-
-## Details
-
-- In development the plugin sets `server.origin`, so images load from the remote. It does not when
-  `server.host` is set; set `server.origin` yourself then.
-- The app build sets `experimental.renderBuiltUrl` for the same reason. With your own function, return
-  `{ relative: true }` for `hostType: 'js'`.
+- Frameworks that own the client build, such as TanStack Start: use `mfecpDev` and `mfecpBuild`,
+  [as described here](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/frameworks.md#remotes-without-a-plain-vite-client-build).
+- `publicUrl` from `virtual:mfecp-assets`: [images and static files](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/assets.md).
+- `server` and `origin`: [server rendering](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/ssr.md).
+- `hosts` and production headers: [CORS and deployment](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/cors.md).
+- [All options](https://github.com/Lordpluha/mfecp/blob/develop/docs/reference.md#lordpluhamfecp-vite)
 
 Proof of concept: the API may change in any 0.x release.

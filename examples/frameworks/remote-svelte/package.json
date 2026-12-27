@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --port 4221 --strictPort",
     "build": "vite build && vite build --ssr virtual:mfecp-server --outDir dist-server",
-    "start": "node ../serve-remote.ts 4221",
+    "start": "node ../serve/index.ts 4221",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {

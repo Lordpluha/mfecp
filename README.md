@@ -1,16 +1,71 @@
-# mfecp
-MFECP is an open protocol for interoperable micro-frontends. It defines a typed component contract for mounting, updating, unmounting, events, and capabilities, so independently deployed applications built with different frameworks can work together through predictable boundaries across client and server environments.
+# MFECP: Microfrontend Contract Protocol
+
+**Any framework. One contract.** MFECP lets a page render a component that another team builds and deploys
+separately, in whatever framework they use, as if it were a local, typed component.
+
+```tsx
+// The host, here in React. The remote is a Vue app on another server.
+<ReviewCard product="Turntable" onRate={({ stars }) => save(stars)} fallback={<Skeleton />} />
+```
 
 > **Status: proof of concept.** Packages are private and every API may change.
 
-- Working examples: [React + Vite](examples/react-vite/README.md),
-  [TanStack Start inside Next.js](examples/next-tanstack-start/README.md)
-- [Protocol draft](spec/draft-0.md)
-- [Decisions](docs/adr) and [prior art](docs/research/prior-art.md)
-- [Releasing and installing](docs/releasing.md)
+## How it works
+
+1. The remote publishes a JSON manifest and one browser ES module per component.
+2. The host reads the manifest, checks the protocol version and loads the module with a native `import()`.
+3. The module mounts its own framework root. Props go in, events come out, failures stay inside.
+
+The host needs no bundler plugin and does not share a framework copy with the remote. Both can be
+deployed, upgraded and rolled back on their own.
+
+## What works
+
+Each cell is covered by browser tests, in production and development mode.
+
+| | Host | Remote | Server-rendered as a remote |
+| --- | --- | --- | --- |
+| React 19 | yes | yes | yes, hydrated |
+| Vue 3.5 | yes | yes | yes, hydrated |
+| Svelte 5 | yes | yes | yes, hydrated |
+| Angular 22 | yes | yes | yes, replaced in the browser after loading |
+
+Every host was tested with every remote, 16 pairs. For server rendering, Next.js, TanStack Start,
+SvelteKit, Nuxt and Angular SSR were each tested with all four remotes.
+
+## Start here
+
+| I want to | Read |
+| --- | --- |
+| Build a first remote and host | [Getting started](docs/getting-started.md) |
+| Install with npm, pnpm, Yarn or Bun | [Installation](docs/guides/installation.md) |
+| See the code for my framework | [Frameworks](docs/guides/frameworks.md) |
+| Render remotes on the server | [Server rendering](docs/guides/ssr.md) |
+| Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
+| Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
+| Look up an option or an error code | [API reference](docs/reference.md) |
+| Understand or implement the protocol | [Protocol draft](spec/draft-0.md), [decisions](docs/adr), [prior art](docs/research/prior-art.md) |
+| Work on this repository | [Contributing](CONTRIBUTING.md), [releasing](docs/releasing.md) |
+
+## Packages
 
 | Package | Role |
 | --- | --- |
-| `@lordpluha/mfecp-core` | Contract types, loader and mount session. No framework |
-| `@lordpluha/mfecp-react` | `createRemoteComponent` for hosts, `exposeReact` for remotes |
-| `@lordpluha/mfecp-vite` | Builds exposed components and serves them in development |
+| [`@lordpluha/mfecp-react`](packages/react) | React adapter |
+| [`@lordpluha/mfecp-vue`](packages/vue) | Vue adapter |
+| [`@lordpluha/mfecp-svelte`](packages/svelte) | Svelte adapter |
+| [`@lordpluha/mfecp-angular`](packages/angular) | Angular adapter |
+| [`@lordpluha/mfecp-vite`](packages/vite) | Vite plugin that builds and serves the components of a remote |
+| [`@lordpluha/mfecp-core`](packages/core) | Contract types, loader, mount session, render endpoint. No framework |
+
+## Limits to know first
+
+- **It is not a sandbox.** A remote runs with all rights of the page. Load only remotes you trust.
+- **Each remote brings its framework.** Two React remotes load React twice. Nothing is shared yet.
+- **No children, slots or context across the boundary.** Only props and events.
+- **Props are not validated at runtime.** The types are a promise between teams.
+- **Styles are not isolated** beyond what CSS Modules or scoped styles do.
+
+## License
+
+[Apache-2.0](LICENSE)

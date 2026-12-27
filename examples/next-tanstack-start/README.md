@@ -8,8 +8,7 @@ They share only the types in `remote-tanstack/src/mfecp/contract.ts`.
 
 ```sh
 pnpm install
-pnpm poc:dev                  # host: http://localhost:4100, remote: http://localhost:4101
-pnpm build && pnpm poc:start  # the same in production mode
+pnpm example:next             # host: http://localhost:4100, remote: http://localhost:4101
 ```
 
 Tests: `pnpm test` (core), `pnpm e2e` (needs `pnpm build` first), `pnpm e2e:dev`.
@@ -24,12 +23,14 @@ The first e2e run needs `pnpm --filter @poc/e2e exec playwright install chromium
    `import()` of the entry. Next.js does not bundle it, so it needs no Next.js plugin or config.
 4. The remote mounts its own React root. Props go in through `update`, events come out through `emit`.
 
+5. For server rendering, `app/page.tsx` asks the remote's route `/api/mfecp/ProductCard` for HTML, and the
+   browser hydrates it.
+
 In development the manifest points at Vite source modules, so an edit in the remote reaches the
 Next.js page through HMR and keeps component state.
 
 ## Limits
 
-- **No SSR of the remote.** The server renders `fallback`.
 - **The remote brings its own React**: 190 KB of JavaScript, 59 KB gzipped, for this small card.
   Nitro serves it uncompressed here; compress at the CDN or proxy.
 - **No children, React context or TanStack Router context** cross the boundary. A `<Link>` inside an
@@ -41,4 +42,3 @@ Next.js page through HMR and keeps component state.
 - **Prop values are not validated at runtime**, only the manifest and the shape of the entry.
 - **A redeploy deletes the previous build's files.** A page that already read the old manifest but has
   not imported the entry yet gets `ENTRY_UNAVAILABLE`. Keep old `assets/` for a while in production.
-- **`cors: true` allows every origin.** Restrict it to the hosts in production.

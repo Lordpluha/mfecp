@@ -16,6 +16,8 @@ test.beforeEach(async ({ page }) => {
   })
   await page.goto('/')
   await expect(page.getByTestId('card')).toBeVisible()
+  // Loaded by an effect, so the server's HTML has been hydrated.
+  await expect(page.getByTestId('stock')).toContainText('in stock')
 })
 
 test('renders a TanStack Start component on its own React, with CSS and its own backend', async ({ page }) => {
@@ -65,10 +67,14 @@ test('contains a render error and an unreachable remote', async ({ page }) => {
   await expect(page.getByTestId('price')).toHaveText('249 EUR')
 })
 
-test('the server renders the fallback', async ({ request }) => {
+test('the server renders the remote, with images from its origin', async ({ request, page }) => {
   const html = await (await request.get('/')).text()
-  expect(html).toContain('Loading the card…')
-  expect(html).not.toContain('Remote React')
+  expect(html).toContain('Verified')
+  expect(html).toContain('Remote React')
+  expect(html).not.toContain('Loading the card…')
+  const badge = page.getByRole('img', { name: 'Verified' })
+  await expect(badge).toHaveAttribute('src', 'http://localhost:4101/badge.svg')
+  expect(await badge.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0)
 })
 
 test('an edit in the remote reaches the Next.js page and keeps state', async ({ page }) => {

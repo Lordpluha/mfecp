@@ -1,0 +1,37 @@
+# ADR-0002: The remote renders its own HTML, over HTTP
+
+Status: Proposed. Date: 2026-12-27
+
+## Context
+
+ADR-0001 left server rendering open. Hosts such as Next.js, Nuxt, SvelteKit, TanStack Start and Angular SSR
+should be able to send a remote's content in the first response, whatever framework the remote uses.
+
+## Decision
+
+- The manifest may name a render endpoint per component, on the remote's origin.
+- The host's server posts `{ protocol, id, props }` and gets `{ html }`.
+- The host inserts the HTML and passes the same props and id to `mount`, which hydrates if `meta.hydrates` is set.
+  Otherwise the host mounts next to the HTML and swaps the two when the mount has settled.
+- Any failure on this path falls back to rendering in the browser.
+- The call is explicit: the application calls `renderRemoteComponent` and passes on the result.
+
+## Alternatives
+
+| Option | Why not |
+| --- | --- |
+| Import the remote's server bundle into the host's server | Remote code would run in the host's server process, with its secrets and memory. Next.js and others also complicate loading code at runtime. |
+| Composition at the edge (ESI, server-side includes) | Needs particular infrastructure, and the application does not know the result, so props cannot be shared with hydration. |
+| An adapter that fetches by itself during rendering | Each framework has its own and changing rules for async rendering and for moving data to the browser. An explicit call uses what each framework already has. |
+| Streaming HTML | Better first paint for slow remotes. Needs a different protocol per framework. Can be added later. |
+
+## Consequences
+
+- One more request between servers for each component. The timeout is 2 seconds by default.
+- A remote with server rendering needs a server, not only static hosting, and must know its public origin.
+- Props appear in the remote's server, so they follow its rules for logs and personal data.
+- Angular remotes are not hydrated, because Angular hydrates only its own bootstrapped documents.
+
+## Evidence
+
+`examples/ssr`: five hosts with four remotes each, with JavaScript off and on, in production and development.

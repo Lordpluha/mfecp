@@ -199,6 +199,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
   examples/frameworks/host-angular:
     dependencies:
@@ -463,6 +466,15 @@ importers:
         specifier: ^3.4.5
         version: 3.4.5(typescript@6.0.3)
 
+  examples/frameworks/serve:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   examples/next-tanstack-start/e2e:
     devDependencies:
       '@playwright/test':
@@ -471,6 +483,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
   examples/next-tanstack-start/host-next:
     dependencies:
@@ -554,6 +569,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
   examples/ssr/host-angular:
     dependencies:

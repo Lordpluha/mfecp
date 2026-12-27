@@ -1,5 +1,6 @@
 import type { ContractProps } from '@lordpluha/mfecp-react/remote'
 import { useEffect, useState, version } from 'react'
+import { publicUrl } from 'virtual:mfecp-assets'
 import type { ProductCardContract } from './contract'
 import styles from './ProductCard.module.css'
 
@@ -22,7 +23,9 @@ export function ProductCard({ sku, title, price, highlighted, onAddToCart }: Con
 
   return (
     <article className={highlighted ? `${styles.card} ${styles.highlighted}` : styles.card} data-testid="card">
-      <strong>{title}</strong>
+      <strong>
+        <img src={publicUrl('badge.svg')} alt="Verified" width={16} height={16} /> {title}
+      </strong>
       <span data-testid="price">
         {price.amount} {price.currency}
       </span>

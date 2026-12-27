@@ -1,5 +1,18 @@
 {
   "extends": "../../../tsconfig.base.json",
-  "compilerOptions": { "jsx": "react-jsx", "noEmit": true, "allowImportingTsExtensions": true, "declaration": false, "types": ["node", "vite/client"] },
-  "include": ["src", "*.ts"]
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "declaration": false,
+    "types": [
+      "node",
+      "vite/client",
+      "@lordpluha/mfecp-vite/client"
+    ]
+  },
+  "include": [
+    "src",
+    "*.ts"
+  ]
 }

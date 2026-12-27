@@ -28,10 +28,10 @@ is a `RemoteComponent`: `protocol`, `meta` and `mount(target, context)`. The hos
 
 - No Next.js internals and no host build plugin. Verified with Turbopack and webpack.
 - Host and remote may run different React versions, at the cost of a second copy of React.
-- Children, context and server rendering need explicit protocol features later.
+- Children and context need explicit protocol features later. Server rendering: ADR-0002.
 - A remote runs with the page's full rights. The origin check on entries is not a sandbox.
 
 ## Evidence
 
-`examples/next-tanstack-start`. A cross-*framework* pair (Svelte in React) is not verified yet, and
-neither is a comparison with custom elements plus generated wrappers. Accept or reject this ADR after both.
+`examples/next-tanstack-start`, and `examples/frameworks` with all 16 pairs of React, Vue, Svelte and Angular.
+A comparison with custom elements plus generated wrappers is still missing.

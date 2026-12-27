@@ -15,3 +15,4 @@ dist-server/
 .nuxt/
 .svelte-kit/
 examples/ssr/host-sveltekit/build/
+.claude/settings.local.json

@@ -2,10 +2,9 @@
 
 import { createRemoteComponent } from '@lordpluha/mfecp-react/host'
 import type { ProductCardContract } from '@poc/remote-tanstack/contract'
+import { productCard } from './catalog'
 
-const catalog = process.env.NEXT_PUBLIC_CATALOG_MANIFEST ?? 'http://localhost:4101/mfecp/manifest.json'
-
-export const ProductCard = createRemoteComponent<ProductCardContract>({ manifest: catalog, name: 'ProductCard' })
+export const ProductCard = createRemoteComponent<ProductCardContract>(productCard)
 
 /** Points at nothing, to show what an unreachable remote does to the page. */
 export const OfflineCard = createRemoteComponent<ProductCardContract>({

@@ -6,20 +6,25 @@
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
+    "setup": "pnpm install && pnpm build:packages && pnpm --filter @poc/e2e exec playwright install chromium",
     "build:packages": "pnpm --filter \"./packages/*\" run build",
     "build": "pnpm build:packages && pnpm --filter \"./examples/**\" run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm --filter \"./packages/*\" run --if-present test",
-    "poc:dev": "pnpm build:packages && pnpm --parallel --filter \"@poc/*-next\" --filter \"@poc/*-tanstack\" run dev",
-    "poc:start": "pnpm --parallel --filter \"@poc/*-next\" --filter \"@poc/*-tanstack\" run start",
-    "poc:vite:dev": "pnpm build:packages && pnpm --parallel --filter \"@poc/host-vite\" --filter \"@poc/remote-vite\" run dev",
-    "poc:vite:start": "pnpm --parallel --filter \"@poc/host-vite\" --filter \"@poc/remote-vite\" run start",
     "e2e": "pnpm --workspace-concurrency 1 --filter \"@poc/e2e*\" run e2e",
     "e2e:dev": "pnpm --workspace-concurrency 1 --filter \"@poc/e2e*\" run e2e:dev",
     "changeset": "changeset",
-    "changeset:version": "changeset version && node scripts/sync-root-version.mjs"
+    "changeset:version": "changeset version && node scripts/sync-root-version.mjs",
+    "test:install": "node scripts/test-install.mjs",
+    "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm e2e && pnpm e2e:dev && pnpm test:install",
+    "example:frameworks": "pnpm build:packages && pnpm --parallel --filter \"./examples/frameworks/{host,remote}-*\" run dev",
+    "example:ssr": "pnpm build:packages && pnpm --parallel --filter \"./examples/frameworks/remote-*\" --filter \"./examples/ssr/host-*\" run dev",
+    "example:next": "pnpm build:packages && pnpm --parallel --filter \"./examples/next-tanstack-start/{host,remote}-*\" run dev"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
