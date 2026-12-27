@@ -2,8 +2,8 @@ import {
   type Contract,
   type Manifest,
   type ManifestComponent,
-  PROTOCOL_VERSION,
   type RemoteComponent,
+  SUPPORTED_PROTOCOLS,
 } from './contract.js'
 import { MfecpError } from './errors.js'
 
@@ -40,10 +40,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function assertProtocol(version: unknown, source: string): void {
-  if (version !== PROTOCOL_VERSION)
+  if (!SUPPORTED_PROTOCOLS.includes(version as string))
     throw new MfecpError(
       'PROTOCOL_UNSUPPORTED',
-      `${source} uses protocol ${String(version)}, this host supports ${PROTOCOL_VERSION}`,
+      `${source} uses protocol ${String(version)}, this host supports ${SUPPORTED_PROTOCOLS.join(' and ')}`,
     )
 }
 
@@ -143,7 +143,7 @@ function assertRemoteComponent(module: unknown, url: string): RemoteComponent {
 export async function findComponent(
   { manifest: url, name, contract }: RemoteReference,
   timeoutMs: number,
-): Promise<ManifestComponent> {
+): Promise<{ protocol: string; item: ManifestComponent }> {
   const manifest = await loadManifest(url, timeoutMs)
   const item = Object.hasOwn(manifest.components, name) ? manifest.components[name] : undefined
   if (!item) throw new MfecpError('COMPONENT_UNKNOWN', `${manifest.name} does not expose "${name}"`)
@@ -153,7 +153,7 @@ export async function findComponent(
       'CONTRACT_MISMATCH',
       `${manifest.name} offers contract ${offered} of "${name}", this host was written for ${contract}`,
     )
-  return item
+  return { protocol: manifest.protocol, item }
 }
 
 const entries = new WeakMap<object, string>()
@@ -165,7 +165,7 @@ export async function loadRemoteComponent<C extends Contract>(
   reference: RemoteReference<C>,
   { timeoutMs = DEFAULT_TIMEOUT_MS, importModule = nativeImport }: LoadOptions = {},
 ): Promise<RemoteComponent<C>> {
-  const item = await findComponent(reference, timeoutMs)
+  const { item } = await findComponent(reference, timeoutMs)
   const manifestUrl = reference.manifest
   const entry = resolveAsset(item.entry, manifestUrl)
   const css = item.css.map((href) => resolveAsset(href, manifestUrl))
