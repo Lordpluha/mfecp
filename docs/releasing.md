@@ -6,10 +6,16 @@ The registry requires the scope to match the owner, hence `@lordpluha/mfecp-*`. 
 
 ## Release
 
-1. Set the same new `version` in every `packages/*/package.json`, and merge it to `main`.
-2. Tag that commit: `git tag v0.1.0 && git push origin v0.1.0`.
+1. With each change to a package, run `pnpm changeset` and commit the generated file.
+2. Run the **[release] Cut Release PR** workflow. It applies the changesets, runs all checks and opens
+   `chore(release): vX.Y.Z`. With `dry_run` it only prints the result.
+3. Merge that pull request. **[release] Publish** publishes the packages, then creates the tag and the
+   GitHub Release.
 
-CI runs all checks, compares the tag with the versions and publishes with the workflow's own token.
+All packages share one version, which is also the version in the root `package.json`. If publishing fails,
+re-run the workflow: published versions are skipped, and the tag is created last.
+
+The cut workflow needs *Settings, Actions, General, Allow GitHub Actions to create and approve pull requests*.
 
 ## Install in another project
 

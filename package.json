@@ -1,5 +1,6 @@
 {
   "name": "mfecp-workspace",
+  "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -12,6 +13,11 @@
     "poc:dev": "pnpm build:packages && pnpm --parallel --filter \"./examples/next-tanstack-start/*-*\" run dev",
     "poc:start": "pnpm --parallel --filter \"./examples/next-tanstack-start/*-*\" run start",
     "e2e": "pnpm --filter @poc/e2e run e2e",
-    "e2e:dev": "pnpm --filter @poc/e2e run e2e:dev"
+    "e2e:dev": "pnpm --filter @poc/e2e run e2e:dev",
+    "changeset": "changeset",
+    "changeset:version": "changeset version && node scripts/sync-root-version.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3"
   }
 }
