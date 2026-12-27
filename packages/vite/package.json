@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-vite",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Vite plugins that build and serve components exposed through MFECP.",
   "license": "Apache-2.0",
   "repository": {
