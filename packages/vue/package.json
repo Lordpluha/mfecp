@@ -29,7 +29,7 @@
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",

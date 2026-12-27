@@ -3,7 +3,7 @@
 You will expose a component from one Vite app and use it in another. The example uses React on both sides;
 for other frameworks only the marked files differ, see [Frameworks](guides/frameworks.md).
 
-Before you start, set up access to the private registry: [Installation](guides/installation.md).
+Before you start, set up access to the registry: [Installation](guides/installation.md).
 
 ## 1. Write the contract
 

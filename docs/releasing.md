@@ -1,6 +1,6 @@
 # Releasing
 
-Packages go to GitHub Packages as **private** packages of the `Lordpluha` account.
+Packages go to GitHub Packages as public packages of the `Lordpluha` account.
 The registry requires the scope to match the owner, hence `@lordpluha/mfecp-*`. A public release under
 `@mfecp/*` would need a GitHub organization or an npm scope of that name, and would change every import.
 How to install them: [Installation](guides/installation.md).
@@ -16,6 +16,9 @@ Work is merged into `develop`. `master` holds only released code.
 4. Merge the back-merge pull request into `develop`. The next cut is refused until you do.
 
 Merge the pull requests of steps 3 and 4 with a merge commit, not a squash.
+
+The rules of `master` and `develop` require green checks, but GitHub does not run them for a pull request that a workflow
+has opened. Close it and open it again: the checks then run in your name.
 
 All packages share one version, which is also the version in the root `package.json`. If publishing fails,
 re-run the workflow: published versions are skipped, and the tag is created last.

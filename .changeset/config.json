@@ -5,7 +5,7 @@
   "format": false,
   "fixed": [["@lordpluha/mfecp-*"]],
   "linked": [],
-  "access": "restricted",
+  "access": "public",
   "baseBranch": "develop",
   "updateInternalDependencies": "patch",
   "privatePackages": { "version": false, "tag": false },
