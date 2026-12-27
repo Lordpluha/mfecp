@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-  # The release workflows start it for the pull requests that they open.
-  workflow_dispatch:
   push:
     branches: [develop, master]
 

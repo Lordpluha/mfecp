@@ -27,7 +27,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     env:
       TARGET: master
     steps:
@@ -125,7 +124,5 @@ jobs:
           } > "$RUNNER_TEMP/body.md"
           url=$(gh pr create --base "$TARGET" --head "$branch" --title "chore(release): v$VERSION" \
             --body-file "$RUNNER_TEMP/body.md")
-          # A pull request opened with GITHUB_TOKEN does not start CI, but the rules of the branch require it.
-          gh workflow run ci.yml --ref "$branch"
-          echo "::notice::Opened $url"
+          echo "::notice::Opened $url. Close and reopen it to start CI."
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
