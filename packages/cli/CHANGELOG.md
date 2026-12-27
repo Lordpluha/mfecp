@@ -1,5 +1,13 @@
 # @lordpluha/mfecp-cli
 
+## 0.4.0
+
+### Patch Changes
+
+- 891c9a6: A network error now names the address and the reason, such as `ECONNREFUSED`, instead of only "fetch failed".
+- Updated dependencies [9c42c60]
+  - @lordpluha/mfecp-core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
