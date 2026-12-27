@@ -10,14 +10,14 @@ export interface RenderOptions {
   timeoutMs?: number
   /** Extra headers for the render request, such as a locale. Never sent anywhere but to the remote. */
   headers?: Record<string, string>
-  /** Defaults to `console.error`. */
+  /** Defaults to `console.error`. If it throws, so does the call: use that to fail a static build. */
   onError?: (error: MfecpError) => void
 }
 
 /**
  * For host servers: asks the remote to render a component. Pass the result to the component as `ssr`.
  *
- * Never rejects. Without a result the component renders in the browser, so an outage of the remote's
+ * Rejects only if `onError` throws. Without a result the component renders in the browser, so an outage of the remote's
  * server costs the page its server-rendered HTML and nothing else.
  */
 export async function renderRemoteComponent<C extends Contract>(
@@ -38,7 +38,6 @@ export async function renderRemoteComponent<C extends Contract>(
         method: 'POST',
         headers: { ...headers, 'content-type': 'application/json' },
         body,
-        cache: 'no-store',
         // A redirect could carry the props to another origin.
         redirect: 'error',
         signal,
@@ -50,7 +49,8 @@ export async function renderRemoteComponent<C extends Contract>(
     }
     if (typeof html !== 'string') throw new MfecpError('RENDER_FAILED', `${url} returned no HTML`)
     const stylesheets = item.css.map((href) => resolveAsset(href, reference.manifest))
-    return { id, markup: wrapMarkup(id, html, stylesheets), props: JSON.parse(body).props }
+    const entry = resolveAsset(item.entry, reference.manifest)
+    return { id, entry, markup: wrapMarkup(id, html, stylesheets), props: JSON.parse(body).props }
   } catch (error) {
     onError(toMfecpError(error))
     return undefined

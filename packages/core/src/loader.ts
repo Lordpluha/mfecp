@@ -73,7 +73,8 @@ async function fetchManifest(url: string, timeoutMs: number): Promise<Manifest> 
   try {
     const response = await fetch(url, {
       credentials: 'omit',
-      cache: 'no-cache',
+      // Servers have no HTTP cache here, and Next.js would take the option as a ban on static rendering.
+      ...(typeof window !== 'undefined' && { cache: 'no-cache' as const }),
       signal: AbortSignal.timeout(timeoutMs),
     })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -142,6 +143,11 @@ export async function findComponent(
   return item
 }
 
+const entries = new WeakMap<object, string>()
+
+/** URL of the module that a loaded component came from. */
+export const entryOf = (component: object) => entries.get(component)
+
 export async function loadRemoteComponent<C extends Contract>(
   reference: RemoteReference,
   { timeoutMs = DEFAULT_TIMEOUT_MS, importModule = nativeImport }: LoadOptions = {},
@@ -157,5 +163,7 @@ export async function loadRemoteComponent<C extends Contract>(
     ...css.map(loadStylesheet),
   ])
   // The compile-time contract is a claim about the remote; only its shape is checked here.
-  return assertRemoteComponent(module, entry) as unknown as RemoteComponent<C>
+  const component = assertRemoteComponent(module, entry)
+  entries.set(component, entry)
+  return component as unknown as RemoteComponent<C>
 }

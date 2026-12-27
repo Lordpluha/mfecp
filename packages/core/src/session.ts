@@ -1,7 +1,7 @@
 import { shallowEqual } from './adapter.js'
 import type { Contract, Instance, RemoteComponent } from './contract.js'
 import { MfecpError, toMfecpError } from './errors.js'
-import { DEFAULT_TIMEOUT_MS } from './loader.js'
+import { DEFAULT_TIMEOUT_MS, entryOf } from './loader.js'
 import type { ServerRendered } from './ssr.js'
 
 export interface SessionOptions<C extends Contract> {
@@ -71,7 +71,8 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
     if (disposed) return
     // Hydration has to start from the props the server used.
     const initial = ssr ? ssr.props : props
-    const hydrates = ssr && component.meta.hydrates
+    // Another version of the component may render something else, so its HTML cannot be taken over.
+    const hydrates = ssr && component.meta.hydrates && entryOf(component) === ssr.entry
     // Without hydration, the server's HTML stays visible until its replacement is complete.
     const replacement = ssr && !hydrates ? document.createElement('div') : undefined
     if (replacement) {

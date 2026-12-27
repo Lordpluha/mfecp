@@ -79,7 +79,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter @poc/e2e-ssr exec playwright install --with-deps chromium
+      - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
 
       - name: Commit the version bump and open the pull request

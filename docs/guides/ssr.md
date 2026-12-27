@@ -1,4 +1,4 @@
-# Server rendering
+# Server rendering: SSR, SSG and ISR
 
 Without any setup, a server-rendered host page contains your `fallback`, and the remote appears once
 JavaScript has loaded. This guide puts the remote's own HTML into the page instead.
@@ -38,7 +38,7 @@ a function from a Fetch API `Request` to a `Response`.
 vite build && vite build --ssr virtual:mfecp-server --outDir dist-server
 ```
 
-See [`examples/frameworks/serve`](../../examples/frameworks/serve/index.ts) for a complete Node server.
+See [`examples/serve`](../../examples/serve/index.ts) for a complete Node server.
 
 **TanStack Start** and other frameworks with server routes:
 
@@ -73,11 +73,12 @@ component as `ssr`. It is plain JSON, so each framework can hand it to the brows
 import { renderRemoteComponent } from '@lordpluha/mfecp-react/server'
 
 export default async function Page() {
-  await connection() // render per request, not at build time
   const ssr = await renderRemoteComponent(reviewCard, { product: 'Turntable' })
   return <Shop ssr={ssr} /> // a Client Component with <ReviewCard product="Turntable" ssr={ssr} />
 }
 ```
+
+This page is static unless it reads the request, see [below](#static-pages-ssg-and-isr).
 
 Keep the `reviewCard` reference (`{ manifest, name }`) in a module without `'use client'`, since both sides use it.
 
@@ -105,9 +106,9 @@ if (import.meta.server) ssr.value = await renderRemoteComponent(reviewCard, prop
 ```
 
 **Angular SSR**: render inside `PendingTasks` and pass the result through `TransferState`, as in
-[`host-angular`](../../examples/ssr/host-angular/src/app/app.ts).
+[`hosts/angular-ssr`](../../examples/hosts/angular-ssr/src/app/shop.ts).
 
-Complete hosts for all five: [`examples/ssr`](../../examples/ssr).
+Complete hosts for all five: [`examples/hosts`](../../examples/hosts).
 
 ### Options
 
@@ -115,7 +116,35 @@ Complete hosts for all five: [`examples/ssr`](../../examples/ssr).
 
 - `timeoutMs`, default 2000: the page waits this long at most.
 - `headers`: sent to the remote. Cookies of the visitor are **not** forwarded; pass on only what the remote needs.
-- `onError`, default `console.error`. The function itself never rejects and returns `undefined` on failure.
+- `onError`, default `console.error`. On failure the function returns `undefined`. It rejects only if
+  `onError` throws.
+
+## Static pages: SSG and ISR
+
+The same call works in pages that are rendered during the build or renewed in the background:
+
+| | SSR | SSG | ISR |
+| --- | --- | --- | --- |
+| Next.js | read `searchParams`, or `await connection()` | default | `export const revalidate = 60` |
+| Nuxt | default | `nitro.prerender.routes` | `routeRules: { '/shop': { swr: 60 } }` |
+| SvelteKit | default | `export const prerender = true` | CDN cache |
+| TanStack Start with Nitro | default | `nitro({ prerender: { routes } })` | CDN cache |
+| Angular SSR | `RenderMode.Server` | `RenderMode.Prerender` | CDN cache |
+
+With TanStack Start and Nitro 3, use Nitro's `prerender` and not the one of Start: Nitro's server did not serve
+the files that Start had written.
+
+**The remote must be running during the build.** Otherwise the page is built with the `fallback` for good. Throw
+in `onError` to fail the build instead. In ISR, Next.js then keeps serving the last good page:
+
+```ts
+await renderRemoteComponent(reviewCard, props, { onError: (error) => { throw error } })
+```
+
+**A static page may be older than the remote.** It contains HTML of the version that was deployed during the
+build. If the browser then loads another version, the host replaces the HTML instead of hydrating it. Visitors
+see the old content for a moment. Keep old stylesheets on the remote, or that content is unstyled, and rebuild
+the host, or use ISR, when a remote changes in a visible way.
 
 ## What to expect
 

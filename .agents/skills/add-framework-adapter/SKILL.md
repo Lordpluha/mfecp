@@ -33,6 +33,6 @@ TypeScript, `packages/svelte` for a framework with its own compiler, `packages/a
 
 - `package.json` has the same shape as its neighbours: `exports` with a `browser` condition, `files`,
   `publishConfig`, `repository`, framework as a peer dependency.
-- `examples/frameworks` has a host and a remote for it, both listed in `e2e/matrix.spec.ts`, and all pairs pass
-  in both modes. If it renders on the server, `examples/ssr` covers it too.
+- `examples` has a host and a remote for it, listed in `contract/index.ts` and `e2e/servers.ts`, and all pairs
+  pass in both modes, including SSR and SSG if the framework has them.
 - `scripts/test-install.mjs`, `docs/guides/frameworks.md`, the README tables and a changeset are updated.

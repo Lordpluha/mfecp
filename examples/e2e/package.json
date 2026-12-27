@@ -1,0 +1,17 @@
+{
+  "name": "@poc/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "pnpm e2e:csr && pnpm e2e:ssr",
+    "e2e:csr": "SUITE=csr playwright test csr",
+    "e2e:ssr": "SUITE=ssr playwright test ssr static",
+    "e2e:dev": "POC_MODE=dev pnpm e2e",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.3"
+  }
+}

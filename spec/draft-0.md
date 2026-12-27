@@ -53,7 +53,8 @@ A remote MAY offer an HTTP endpoint per component, named by `render`. Host serve
 - Response: status 200 and the JSON body `{ "html" }`. The HTML MUST contain only absolute URLs and no scripts.
 - The host MUST NOT follow redirects, and MUST render in the browser if anything here fails.
 - The host MUST place the HTML in an element of its own, together with the component's stylesheets.
-- If `meta.hydrates` is true, the host passes that element as `target`, `id` as `hydrateId`, and the props as they
+- If `meta.hydrates` is true and the loaded `entry` is the one the manifest named when the HTML was rendered, the
+  host passes that element as `target`, `id` as `hydrateId`, and the props as they
   were after JSON. Changed props follow as an `update`. `mount` MUST then take over the existing HTML.
 - Otherwise the host mounts into another element and removes the HTML once `mount` settles.
 

@@ -1,6 +1,6 @@
 # Size
 
-Measured on 2026-12-27 with the review card of `examples/frameworks`. Sizes are gzipped unless noted.
+Measured on 2026-12-27 with the review card of `examples`. Sizes are gzipped unless noted.
 
 ## Where the bytes are
 

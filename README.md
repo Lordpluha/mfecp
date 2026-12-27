@@ -30,9 +30,18 @@ Each cell is covered by browser tests, in production and development mode.
 | Svelte 5 | yes | yes | yes, hydrated |
 | Angular 22 | yes | yes | yes, replaced in the browser after loading |
 
-Every host was tested with every remote, 16 pairs. For server rendering, Next.js, TanStack Start,
-SvelteKit, Nuxt and Angular SSR were each tested with all four remotes,
-and with a fifth one built with TanStack Start.
+Rendering modes mix freely. A remote that is a client-side app can be in the server's HTML of the host, and a
+server-rendered remote works in a client-side host.
+
+| Host mode | Tested in |
+| --- | --- |
+| CSR | React, Vue, Svelte, Angular |
+| SSR | Next.js, TanStack Start, SvelteKit, Nuxt, Angular SSR |
+| SSG | the same five |
+| ISR | Next.js, Nuxt |
+
+Each was tested with six remotes: React, Vue, Svelte and Angular on Vite, TanStack Start (SSR), and Next.js (ISR,
+without server rendering for hosts). See the [examples](examples).
 
 ## Start here
 
@@ -41,12 +50,13 @@ and with a fifth one built with TanStack Start.
 | Build a first remote and host | [Getting started](docs/getting-started.md) |
 | Install with npm, pnpm, Yarn or Bun | [Installation](docs/guides/installation.md) |
 | See the code for my framework | [Frameworks](docs/guides/frameworks.md) |
-| Render remotes on the server | [Server rendering](docs/guides/ssr.md) |
+| Render remotes on the server: SSR, SSG, ISR | [Server rendering](docs/guides/ssr.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
 | Keep downloads small | [Size](docs/guides/size.md) |
 | Look up an option or an error code | [API reference](docs/reference.md) |
 | Understand or implement the protocol | [Protocol draft](spec/draft-0.md), [decisions](docs/adr), [prior art](docs/research/prior-art.md) |
+| Run the examples | [Examples](examples) |
 | Work on this repository | [Contributing](CONTRIBUTING.md), [releasing](docs/releasing.md) |
 
 ## Packages

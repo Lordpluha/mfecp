@@ -13,6 +13,8 @@ should be able to send a remote's content in the first response, whatever framew
 - The host's server posts `{ protocol, id, props }` and gets `{ html }`.
 - The host inserts the HTML and passes the same props and id to `mount`, which hydrates if `meta.hydrates` is set.
   Otherwise the host mounts next to the HTML and swaps the two when the mount has settled.
+- The host remembers which module the HTML belongs to. If the browser loads another version, it replaces the HTML.
+  This matters most for static pages, which can be much older than the remote.
 - Any failure on this path falls back to rendering in the browser.
 - The call is explicit: the application calls `renderRemoteComponent` and passes on the result.
 
@@ -34,4 +36,5 @@ should be able to send a remote's content in the first response, whatever framew
 
 ## Evidence
 
-`examples/ssr`: five hosts with five remotes each, with JavaScript off and on, in production and development.
+`examples`: SSR and SSG in five hosts, ISR in two, with five rendering remotes each. SSR also with JavaScript off
+and in development.

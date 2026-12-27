@@ -7,8 +7,8 @@ Development uses pnpm only. *Users* can install the packages with any package ma
 
 ```sh
 pnpm run setup
-pnpm example:frameworks   # hosts on 4200, 4210, 4220, 4230; add ?remote=vue and so on
-pnpm example:ssr          # hosts on 4300, 4310, 4320, 4330, 4340
+pnpm examples:csr   # hosts on 4200, 4210, 4220, 4230; add ?remote=vue and so on
+pnpm examples:ssr   # hosts on 4300, 4310, 4320, 4330, 4340
 ```
 
 Commands, layout and rules are in [AGENTS.md](AGENTS.md). They hold for people and for coding agents.

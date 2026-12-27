@@ -33,5 +33,5 @@ is a `RemoteComponent`: `protocol`, `meta` and `mount(target, context)`. The hos
 
 ## Evidence
 
-`examples/frameworks` with all 16 pairs of React, Vue, Svelte and Angular, and `examples/ssr`.
+`examples`: nine hosts with six remotes each, across React, Vue, Svelte and Angular.
 A comparison with custom elements plus generated wrappers is still missing.

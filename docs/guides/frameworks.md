@@ -16,7 +16,7 @@ All hosts share these rules:
 - A new event handler does not re-render the remote. Changed props do, by shallow comparison.
 - The wrapper element has `data-mfecp="<name>"` and is hidden until the remote is ready.
 
-Complete, tested code: [`examples/frameworks`](../../examples/frameworks).
+Complete, tested code: [`examples`](../../examples).
 
 ## React
 
@@ -144,7 +144,7 @@ templates ahead of time. `props` and `on` are still checked against the contract
 
 ## Remotes without a plain Vite client build
 
-TanStack Start, SvelteKit, Nuxt and Angular CLI own their client build. Build the exposed components on
+Next.js, TanStack Start, SvelteKit, Nuxt and Angular CLI own their client build. Build the exposed components on
 their own into the public folder, and serve them from there:
 
 ```ts
@@ -161,5 +161,9 @@ If the framework runs on Vite, also add `mfecpDev(options)` to its main config f
 Exposed modules are built without the framework's plugin, so its router, server functions and other magic
 are not available in them.
 
-Tested with TanStack Start: [`remote-tanstack`](../../examples/ssr/remote-tanstack).
-The same recipe for the other three as *remotes* has not been tested. As hosts, all of them are.
+Tested with TanStack Start ([`remotes/tanstack`](../../examples/remotes/tanstack)) and Next.js
+([`remotes/next`](../../examples/remotes/next)). The same recipe for the other three as *remotes* has not been
+tested. As hosts, all of them are.
+
+Next.js does not use Vite, which has three effects: no HMR in the host, no render endpoint for host servers, and
+`virtual:mfecp-assets` needs an alias in `next.config.ts` if the app's own pages use the component too.

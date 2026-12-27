@@ -38,18 +38,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - suite: '@poc/e2e-frameworks'
-            examples: frameworks
-          - suite: '@poc/e2e-ssr'
-            examples: '{frameworks,ssr}'
+        suite: [csr, ssr]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm build:packages
-      - run: pnpm --filter "./examples/${{ matrix.examples }}/*" run build
-      - run: pnpm --filter @poc/e2e-ssr exec playwright install --with-deps chromium
-      - run: pnpm --filter "${{ matrix.suite }}" run e2e
-      - run: pnpm --filter "${{ matrix.suite }}" run e2e:dev
+      - run: pnpm build
+      - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @poc/e2e run e2e:${{ matrix.suite }}
+      - run: pnpm --filter @poc/e2e run e2e:${{ matrix.suite }}
+        env:
+          POC_MODE: dev

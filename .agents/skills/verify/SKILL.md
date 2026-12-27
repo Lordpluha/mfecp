@@ -12,12 +12,13 @@ description: Check a change in the MFECP repository before calling it done. Use 
 | Changed | Suites |
 | --- | --- |
 | `packages/core`, `packages/vite` | all |
-| An adapter | `@poc/e2e-frameworks`, `@poc/e2e-ssr` |
+| An adapter | `e2e:csr` and `e2e:ssr` |
 | Anything about CORS, images or HMR | the affected suite, in both `e2e` and `e2e:dev` |
 | `exports`, `files` or dependencies of a package | `pnpm test:install` |
 
-   Run `pnpm build` first for `e2e`: it serves built examples, remotes included.
-   Narrow a run with `-g`, for example `pnpm --filter @poc/e2e-frameworks e2e -g "vue in react"`.
+   Run `pnpm build` first for `e2e`: it serves built examples, remotes included. Static pages (SSG, ISR)
+   exist only there.
+   Narrow a run with `-g`, for example `pnpm --filter @poc/e2e e2e:csr -g "vue in react"`.
 
 4. Report what ran and what did not.
 

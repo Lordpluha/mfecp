@@ -14,5 +14,5 @@ examples/*/*/public/mfecp/
 dist-server/
 .nuxt/
 .svelte-kit/
-examples/ssr/host-sveltekit/build/
+examples/hosts/sveltekit/build/
 .claude/settings.local.json

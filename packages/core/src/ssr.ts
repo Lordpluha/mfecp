@@ -3,6 +3,8 @@ import type { Contract } from './contract.js'
 /** Server-rendered remote component. Plain JSON, so any framework can pass it from server to browser. */
 export interface ServerRendered<C extends Contract = Contract> {
   id: string
+  /** Module that belongs to this HTML. A page may outlive it, above all a static one. */
+  entry: string
   /** Markup for the host element: stylesheet links and the component's HTML. */
   markup: string
   /** The props that were rendered, after their trip through JSON. */
