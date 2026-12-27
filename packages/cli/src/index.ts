@@ -26,7 +26,11 @@ export function describeExposed(file: string): string {
 
 async function readText(url: URL): Promise<string> {
   if (url.protocol === 'file:') return readFile(url, 'utf8')
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) })
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch((error: Error) => {
+    // `fetch` only says "fetch failed" and keeps the reason, such as ECONNREFUSED, in `cause`.
+    const cause = error.cause as NodeJS.ErrnoException | undefined
+    throw new Error(`${cause?.code ?? cause?.message ?? error.message} at ${url.href}`, { cause: error })
+  })
   if (!response.ok) throw new Error(`${url.href} answered with HTTP ${response.status}`)
   return response.text()
 }
