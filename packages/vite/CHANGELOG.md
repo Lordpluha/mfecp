@@ -1,5 +1,14 @@
 # @lordpluha/mfecp-vite
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [891c9a6]
+- Updated dependencies [9c42c60]
+  - @lordpluha/mfecp-cli@0.4.0
+  - @lordpluha/mfecp-core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
