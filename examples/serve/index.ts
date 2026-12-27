@@ -1,5 +1,5 @@
 // Production server of the example remotes: static files with CORS, and the render endpoint.
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -13,11 +13,16 @@ const TYPES: Record<string, string> = {
 }
 const root = resolve('dist')
 const [bundle] = (await readdir('dist-server')).filter((file) => /\.m?js$/.test(file))
-const { handler } = await import(pathToFileURL(resolve('dist-server', bundle!)).href)
+const server = resolve('dist-server', bundle!)
+/** The version in the URL makes Node load the bundle again after a rebuild in development. */
+const load = async () => (await import(`${pathToFileURL(server).href}?v=${(await stat(server)).mtimeMs}`)).handler
+let handler = await load()
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost')
   if (url.pathname.startsWith('/api/mfecp/')) {
+    // While the bundle is being written, the last complete one stays in use.
+    handler = (await load().catch(() => undefined)) ?? handler
     const chunks: Buffer[] = []
     for await (const chunk of request) chunks.push(chunk)
     const body = request.method === 'POST' ? { body: Buffer.concat(chunks) } : {}

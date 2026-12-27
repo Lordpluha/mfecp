@@ -66,8 +66,8 @@ server-rendered remote works in a client-side host.
 | SSG | the same five |
 | ISR | Next.js, Nuxt |
 
-Each was tested with six remotes: React, Vue, Svelte and Angular on Vite, TanStack Start (SSR), and Next.js (ISR,
-without server rendering for hosts). See the [examples](examples).
+Each was tested with eight remotes: React, Vue, Svelte and Angular on Vite, React on webpack, Vue on Rspack, TanStack
+Start (SSR) and Next.js (ISR). See the [examples](examples).
 
 ## Install
 
@@ -107,6 +107,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | See the code for my framework | [Frameworks](docs/guides/frameworks.md) |
 | Share a contract and check compatibility | [Contracts](docs/guides/contracts.md) |
 | Render remotes on the server: SSR, SSG, ISR | [Server rendering](docs/guides/ssr.md) |
+| Build a remote with webpack or Rspack | [webpack and Rspack](docs/guides/webpack.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
 | Share the session, language and theme, open dialogs | [Session, language, theme and dialogs](docs/guides/environment.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
@@ -125,6 +126,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | [`@lordpluha/mfecp-svelte`](packages/svelte) | Svelte adapter |
 | [`@lordpluha/mfecp-angular`](packages/angular) | Angular adapter |
 | [`@lordpluha/mfecp-vite`](packages/vite) | Vite plugin that builds and serves the components of a remote |
+| [`@lordpluha/mfecp-webpack`](packages/webpack) | The same for webpack and Rspack, without a development server |
 | [`@lordpluha/mfecp-cli`](packages/cli) | Pulls the contracts of a remote and finds incompatible changes |
 | [`@lordpluha/mfecp-core`](packages/core) | Contract types, loader, mount session, render endpoint. No framework |
 

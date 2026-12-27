@@ -6,7 +6,7 @@ The packages are public and live in GitHub Packages, which wants a token even fo
 | Role | Packages |
 | --- | --- |
 | Host | the adapter of its framework |
-| Remote | the adapter of its framework, plus `@lordpluha/mfecp-vite` as a dev dependency |
+| Remote | the adapter of its framework, plus `@lordpluha/mfecp-vite` or `@lordpluha/mfecp-webpack` as a dev dependency |
 | Host with TypeScript | also `@lordpluha/mfecp-cli` as a dev dependency, to [pull contracts](contracts.md) |
 
 | Package | Works with |
@@ -16,6 +16,7 @@ The packages are public and live in GitHub Packages, which wants a token even fo
 | `@lordpluha/mfecp-svelte` | Svelte 5.29 or later |
 | `@lordpluha/mfecp-angular` | Angular 22, including `@angular/platform-server` |
 | `@lordpluha/mfecp-vite` | Vite 8 |
+| `@lordpluha/mfecp-webpack` | webpack 5 or Rspack 2 |
 
 `@lordpluha/mfecp-core` comes with each of them. Use version 0.2.0 or later: 0.1.0 has no Vue, Svelte or
 Angular adapter and lacks much of what these guides describe.

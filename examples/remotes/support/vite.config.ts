@@ -18,6 +18,14 @@ export default defineConfig({
   plugins: [
     react(),
     api(),
-    mfecp({ name: 'support', version: '0.1.0', exposes: { SupportForm: './src/mfecp/SupportForm.expose.ts' } }),
+    mfecp({
+      name: 'support',
+      version: '0.1.0',
+      exposes: {
+        SupportForm: './src/mfecp/SupportForm.expose.ts',
+        // The same component without a render endpoint, for the tests of server-side hosts.
+        ReviewCard: '../react/src/mfecp/ReviewCard.expose.ts',
+      },
+    }),
   ],
 })

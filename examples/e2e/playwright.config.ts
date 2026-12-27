@@ -32,7 +32,7 @@ export default defineConfig({
   webServer: [
     ...servers('remote', REMOTES, '/mfecp/manifest.json'),
     // Not a review card, and releases before 0.4 do not have it.
-    ...(process.env.SUITE === 'csr' && !PREVIOUS ? servers('remote', { support: 4261 }, '/mfecp/manifest.json') : []),
+    ...(!PREVIOUS ? servers('remote', { support: 4261 }, '/mfecp/manifest.json') : []),
     ...servers('host', process.env.SUITE === 'csr' ? CSR_HOSTS : SSR_HOSTS, '/'),
   ],
 })

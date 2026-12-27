@@ -78,9 +78,10 @@ for (const [host, port] of Object.entries(HOSTS))
 
 for (const [host, port] of Object.entries(HOSTS))
   test(`${host} renders a remote without a render endpoint in the browser`, async ({ page }) => {
-    const response = await page.goto(`http://localhost:${port}/?remote=next`)
+    test.skip(Boolean(process.env.PREVIOUS), 'releases before 0.5 do not have this remote')
+    const response = await page.goto(`http://localhost:${port}/?remote=client-only`)
     expect(await response?.text()).toContain('Loading reviews…')
-    await expect(page.getByTestId('remote')).toContainText('Remote Next.js')
+    await expect(page.getByTestId('remote')).toContainText('Remote React')
   })
 
 test('a remote uses its own backend from the host page', async ({ page }) => {

@@ -1,0 +1,32 @@
+{
+  "name": "@poc/remote-webpack",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "public": "rm -rf dist dist-server && mkdir dist && cp -r public/. dist",
+    "dev": "pnpm public && webpack --mode development && pnpm run \"/^dev:/\"",
+    "dev:build": "webpack --mode development --watch",
+    "dev:serve": "node ../../serve/index.ts 4271",
+    "build": "pnpm public && webpack --mode production",
+    "start": "node ../../serve/index.ts 4271",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-react": "workspace:*",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@lordpluha/mfecp-webpack": "workspace:*",
+    "@poc/contract": "workspace:*",
+    "@swc/core": "^1.16.32",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "css-loader": "^7.1.5",
+    "mini-css-extract-plugin": "^2.10.2",
+    "swc-loader": "^0.2.7",
+    "typescript": "~6.0.3",
+    "webpack": "^5.114.4",
+    "webpack-cli": "^8.0.0"
+  }
+}

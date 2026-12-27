@@ -16,6 +16,10 @@ const PORTS: Record<string, number> = {
   angular: 4231,
   tanstack: 4241,
   next: 4251,
+  webpack: 4271,
+  rspack: 4281,
+  // Has no render endpoint, so every host renders it in the browser.
+  'client-only': 4261,
   // Nothing listens there, to show what an outage does to the page.
   offline: 4299,
 }
@@ -23,7 +27,7 @@ const PORTS: Record<string, number> = {
 export const REMOTES = Object.keys(PORTS)
 
 /** Remotes for pages that are rendered during the build, which an outage would break. */
-export const STATIC_REMOTES = REMOTES.filter((remote) => remote !== 'offline')
+export const STATIC_REMOTES = REMOTES.filter((remote) => remote !== 'offline' && remote !== 'client-only')
 
 /** Every remote implements the same contract, so a host picks one by name and changes nothing else. */
 export const reviewCard = (remote: string) => ({

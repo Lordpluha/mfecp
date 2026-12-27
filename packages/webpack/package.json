@@ -1,0 +1,54 @@
+{
+  "name": "@lordpluha/mfecp-webpack",
+  "version": "0.4.1",
+  "description": "webpack and Rspack plugin that builds components exposed through MFECP.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lordpluha/mfecp.git",
+    "directory": "packages/webpack"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./assets": {
+      "types": "./dist/assets.d.ts",
+      "default": "./dist/assets.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-cli": "workspace:^",
+    "@lordpluha/mfecp-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@rspack/core": "^2.0.0",
+    "webpack": "^5.100.0"
+  },
+  "peerDependenciesMeta": {
+    "@rspack/core": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "webpack": "^5.114.4"
+  }
+}

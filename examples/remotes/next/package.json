@@ -3,8 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:mfecp": "vite build --config vite.mfecp.config.ts",
-    "dev": "pnpm build:mfecp && next dev -p 4251",
+    "mfecp:browser": "vite build --config vite.mfecp.config.ts",
+    "mfecp:server": "vite build --config vite.mfecp.config.ts --ssr virtual:mfecp-server --outDir .mfecp",
+    "build:mfecp": "pnpm mfecp:browser --emptyOutDir && pnpm mfecp:server",
+    "dev": "pnpm build:mfecp && pnpm run \"/^dev:/\"",
+    "dev:next": "next dev -p 4251",
+    "dev:browser": "pnpm mfecp:browser --watch --emptyOutDir false",
+    "dev:server": "pnpm mfecp:server --bypass-lock --watch --emptyOutDir false",
     "build": "pnpm build:mfecp && next build",
     "start": "next start -p 4251",
     "typecheck": "next typegen && tsc --noEmit"

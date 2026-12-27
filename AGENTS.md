@@ -28,6 +28,7 @@ one at a time. If a port is taken, find out whose server it is; never kill a pro
 - `packages/core`: contract types, manifest loader, mount session, render endpoint. No framework, no dependencies.
 - `packages/{react,vue,svelte,angular}`: adapters. `/host` consumes, `/remote` exposes, `/server` renders.
 - `packages/vite`: build and dev server plugin for remotes.
+- `packages/webpack`: build plugin for remotes, for webpack and Rspack.
 - `packages/cli`: describes contracts as types, `mfecp pull` and `mfecp check`. Runs on Node with its own TypeScript.
 - `examples/hosts/*` and `examples/remotes/*`: every host shows every remote, in CSR, SSR, SSG and ISR. Tests in
   `examples/e2e`. See `examples/README.md`.

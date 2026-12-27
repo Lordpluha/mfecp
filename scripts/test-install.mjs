@@ -93,10 +93,17 @@ export default {
   plugins: [svelte(), mfecp({ name: 'app', version: '1.0.0', exposes: { Card: './card.ts', Badge: './badge.js' }, server: '/api/mfecp', origin: 'https://app.example.com' })],
 }
 `,
+  'plain.js': `import { exposeReact } from '@lordpluha/mfecp-react/remote'
+import { createElement } from 'react'
+export default exposeReact(({ text }) => createElement('u', null, text), { name: 'Plain', events: {} })
+`,
   // One process for all steps, because Plug'n'Play replaces Node's resolution.
   'check.js': `import { readdir } from 'node:fs/promises'
 import { check, pull } from '@lordpluha/mfecp-cli'
+import { MfecpPlugin } from '@lordpluha/mfecp-webpack'
+import { rspack } from '@rspack/core'
 import { build, createServer } from 'vite'
+import webpack from 'webpack'
 await build({ logLevel: 'warn' })
 await build({ logLevel: 'warn', build: { ssr: 'virtual:mfecp-server', outDir: 'server' } })
 const manifest = 'dist/mfecp/manifest.json'
@@ -115,6 +122,18 @@ for (const [mode, send] of [['build', handler], ['dev', (request) => fetch(reque
     if (!html?.includes('<' + tag + '>It works</' + tag + '>')) throw new Error(mode + ', ' + name + ': unexpected HTML ' + html)
   }
 await dev.close()
+const options = { name: 'app', version: '1.0.0', exposes: { Plain: './plain.js' }, server: '/api/mfecp', origin: 'https://app.example.com' }
+for (const [name, bundler] of Object.entries({ webpack, rspack })) {
+  const path = (folder) => ({ path: process.cwd() + '/' + name + '/' + folder })
+  const configs = [{ output: path('mfecp') }, { target: 'node', output: path('server') }]
+  const stats = await new Promise((resolve, reject) =>
+    bundler(configs.map((config) => ({ ...config, mode: 'production', plugins: [new MfecpPlugin(options)] })), (error, stats) => (error ? reject(error) : resolve(stats))))
+  if (stats.hasErrors()) throw new Error(stats.toString())
+  const { handler } = await import(new URL(name + '/server/server.js', import.meta.url))
+  const body = JSON.stringify({ protocol: '0.1', id: 'x', props: { text: 'It works' } })
+  const { html } = await (await handler(new Request('https://app.example.com/api/mfecp/Plain', { method: 'POST', body }))).json()
+  if (!html?.includes('<u>It works</u>')) throw new Error(name + ': unexpected HTML ' + html)
+}
 await import('@lordpluha/mfecp-react/server')
 `,
 }
@@ -129,13 +148,15 @@ async function check(name, registry, packages) {
     private: true,
     type: 'module',
     dependencies: {
-      ...Object.fromEntries(['cli', 'react', 'vue', 'svelte', 'vite'].map((item) => [`@lordpluha/mfecp-${item}`, version(item)])),
+      ...Object.fromEntries(['cli', 'react', 'vue', 'svelte', 'vite', 'webpack'].map((item) => [`@lordpluha/mfecp-${item}`, version(item)])),
       '@sveltejs/vite-plugin-svelte': '^7.4.0',
+      '@rspack/core': '^2.3.7',
       react: '^19.3.1',
       'react-dom': '^19.3.1',
       svelte: '^5.63.0',
       vite: '^8.4.6',
       vue: '^3.5.48',
+      webpack: '^5.114.4',
     },
   }
   for (const [file, content] of Object.entries({ ...PROJECT, 'package.json': JSON.stringify(manifest), ...files(registry) }))
