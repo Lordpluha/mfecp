@@ -32,3 +32,26 @@ export const reviewCard = (remote: string) => ({
 })
 
 export const initialProps: ReviewCardContract['props'] = { product: 'Turntable', note: 'Sale' }
+
+/** A component with an API, a session, languages and a theme. See docs/guides/environment.md. */
+export interface SupportFormContract {
+  props: {
+    /** BCP 47, such as `uk-UA`. */
+    locale: string
+    /** Missing while the user is signed out. The host raises it whenever it has renewed the session. */
+    session?: number
+  }
+  events: {
+    sent: { id: string }
+    /** The host renews the session and raises `session`, or removes it if it cannot. */
+    sessionExpired: null
+  }
+}
+
+export const supportForm = { manifest: 'http://localhost:4261/mfecp/manifest.json', name: 'SupportForm' }
+
+/** Stands for the login of the host's site. */
+export async function signIn() {
+  const response = await fetch('http://localhost:4262/session', { method: 'POST', credentials: 'include' })
+  if (!response.ok) throw new Error(`Cannot sign in: ${response.status}`)
+}

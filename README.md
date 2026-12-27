@@ -108,6 +108,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | Share a contract and check compatibility | [Contracts](docs/guides/contracts.md) |
 | Render remotes on the server: SSR, SSG, ISR | [Server rendering](docs/guides/ssr.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
+| Share the session, language and theme, open dialogs | [Session, language, theme and dialogs](docs/guides/environment.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
 | Keep downloads small | [Size](docs/guides/size.md) |
 | Look up an option or an error code | [API reference](docs/reference.md) |
@@ -132,6 +133,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 - **It is not a sandbox.** A remote runs with all rights of the page. Load only remotes you trust.
 - **Each remote brings its framework.** Two React remotes load React twice, see [Size](docs/guides/size.md).
 - **No children, slots or context across the boundary.** Only props and events.
+  [How to share a session, a language and a theme](docs/guides/environment.md).
 - **Props are not validated at runtime.** `mfecp check` compares the types before a deployment.
 - **Styles are not isolated** beyond what CSS Modules or scoped styles do.
 
