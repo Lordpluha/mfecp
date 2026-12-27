@@ -1,5 +1,11 @@
 # @lordpluha/mfecp-core
 
+## 0.4.0
+
+### Minor Changes
+
+- 9c42c60: Hosts and render endpoints can support more than one protocol version, and hosts answer in the version of the remote. The next protocol version will therefore not need a simultaneous deployment. The list is exported as `SUPPORTED_PROTOCOLS`.
+
 ## 0.3.0
 
 ### Minor Changes

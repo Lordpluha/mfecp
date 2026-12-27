@@ -16,6 +16,7 @@ description: Check a change in the MFECP repository before calling it done. Use 
 | `packages/core`, `packages/vite` | all |
 | An adapter | `e2e:csr` and `e2e:ssr` |
 | Anything about CORS, images or HMR | the affected suite, in both `e2e` and `e2e:dev` |
+| The protocol, the loader, the session or the render endpoint | also `pnpm test:skew` |
 | `exports`, `files` or dependencies of a package | `pnpm test:install` |
 
    Run `pnpm build` first for `e2e`: it serves built examples, remotes included. Static pages (SSG, ISR)

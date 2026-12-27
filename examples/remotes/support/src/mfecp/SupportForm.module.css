@@ -1,0 +1,29 @@
+/* The host sets --shop-*. Each has a fallback, for hosts that do not. */
+.support {
+  font-family: system-ui, sans-serif;
+}
+
+.primary {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--shop-accent, rgb(29 78 216));
+  color: var(--shop-on-accent, white);
+}
+
+.dialog {
+  width: min(24rem, 90vw);
+  border: 1px solid var(--shop-accent, rgb(29 78 216));
+  border-radius: 0.75rem;
+  background: var(--shop-surface, white);
+  color: var(--shop-text, black);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.dialog form {
+  display: grid;
+  gap: 0.5rem;
+}

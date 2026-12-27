@@ -1,6 +1,12 @@
 /** Protocol version implemented by this package. While it is 0.x, a minor bump is breaking. */
 export const PROTOCOL_VERSION = '0.1'
 
+/**
+ * Versions this package can talk to: its own and, once there is one, the version before. Hosts can then
+ * be updated first and remotes later, each on its own schedule.
+ */
+export const SUPPORTED_PROTOCOLS: readonly string[] = [PROTOCOL_VERSION]
+
 /** The typed surface of a component: input props and output events (name -> payload). */
 export interface Contract {
   props: object

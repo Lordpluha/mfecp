@@ -1,0 +1,30 @@
+/* The host's theme. Custom properties are inherited, so they reach the remotes. */
+:root {
+  color-scheme: light;
+  --shop-accent: rgb(21 128 61);
+  --shop-on-accent: rgb(255 255 255);
+  --shop-surface: rgb(255 255 255);
+  --shop-text: rgb(15 23 42);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --shop-accent: rgb(134 239 172);
+  --shop-on-accent: rgb(5 46 22);
+  --shop-surface: rgb(15 23 42);
+  --shop-text: rgb(226 232 240);
+}
+
+body {
+  background: var(--shop-surface);
+  color: var(--shop-text);
+}
+
+/* As layouts often do. A remote's dialog has to get out of it. */
+.panel {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  transform: translateZ(0);
+  max-height: 4rem;
+}

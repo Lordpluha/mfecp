@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "e2e": "pnpm e2e:csr && pnpm e2e:ssr",
-    "e2e:csr": "SUITE=csr playwright test csr",
+    "e2e:csr": "SUITE=csr playwright test csr support memory",
     "e2e:ssr": "SUITE=ssr playwright test ssr static",
     "e2e:dev": "POC_MODE=dev pnpm e2e",
     "typecheck": "tsc --noEmit"

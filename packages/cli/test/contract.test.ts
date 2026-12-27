@@ -169,6 +169,15 @@ describe('pull', () => {
       server.close()
     }
   })
+
+  it('names the address and the reason if a server cannot be reached', async () => {
+    const server = createServer()
+    await new Promise<void>((resolve) => server.listen(0, resolve))
+    const { port } = server.address() as AddressInfo
+    await new Promise((resolve) => server.close(resolve))
+    const url = `http://localhost:${port}/manifest.json`
+    await expect(pull(url)).rejects.toThrow(`cannot read ${url}: ECONNREFUSED`)
+  })
 })
 
 describe('check', () => {

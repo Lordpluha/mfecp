@@ -1,5 +1,12 @@
 # @lordpluha/mfecp-angular
 
+## 0.4.0
+
+### Patch Changes
+
+- Updated dependencies [9c42c60]
+  - @lordpluha/mfecp-core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
