@@ -60,6 +60,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build
+      - run: pnpm --filter @poc/e2e run lint:styles
       - run: pnpm --filter @poc/e2e exec playwright install --with-deps chromium firefox webkit
       - run: pnpm --filter @poc/e2e run e2e:${{ matrix.suite }}
       - run: pnpm --filter @poc/e2e run e2e:${{ matrix.suite }}

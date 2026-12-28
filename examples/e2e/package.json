@@ -7,11 +7,13 @@
     "e2e:csr": "SUITE=csr playwright test csr support memory",
     "e2e:ssr": "SUITE=ssr playwright test ssr static",
     "e2e:dev": "POC_MODE=dev pnpm e2e",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint:styles": "stylelint --config ../remotes/stylelint.config.js \"../remotes/{*/dist/**,next/public/mfecp/**,tanstack/.output/public/mfecp/**}/*.css\""
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "stylelint": "^18.3.0",
     "typescript": "~6.0.3"
   }
 }
