@@ -30,7 +30,7 @@ import {
 } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
 
-export { type EventHandlers, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, type MountReport, observeRemotes, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 declare const contract: unique symbol
 
@@ -128,6 +128,7 @@ export class MfecpRemote<C extends Contract> {
       const target = createTarget(this.host().nativeElement, ssr)
       const session = createSession<C>({
         target,
+        reference,
         props: this.sent as C['props'],
         ssr,
         load: () => loadRemoteComponent<C>(reference, options),

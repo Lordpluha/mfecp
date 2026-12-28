@@ -62,6 +62,7 @@
     const target = createTarget(host, ssr)
     const current = createSession<Contract>({
       target,
+      reference,
       props: sent,
       ssr,
       load: () => loadRemoteComponent(reference, options),

@@ -18,7 +18,7 @@ import {
 } from '@lordpluha/mfecp-core'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-export { type EventHandlers, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, type MountReport, observeRemotes, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
   /** Result of `renderRemoteComponent`. Read once, on the first render. */
@@ -71,6 +71,7 @@ export function createRemoteComponent<C extends Contract>(reference: RemoteRefer
       const target = createTarget(host.current, first)
       const current = createSession<C>({
         target,
+        reference,
         props: latest.current.props as C['props'],
         ssr: first as ServerRendered<C> | undefined,
         load: () => loadRemoteComponent<C>(reference, options),
