@@ -13,7 +13,7 @@ Node 24 and pnpm (version in `package.json`). Run from the root.
 | `pnpm run setup` | Install, build the packages, download the browsers for the tests |
 | `pnpm build:packages` | Build `packages/*`. Examples and tests use the built output, so run it after every change there |
 | `pnpm typecheck`, `pnpm test` | Types of everything, unit tests of the packages |
-| `pnpm test:mutation` | Changes the code of `packages/core` and expects a unit test to fail. Below 95% it fails |
+| `pnpm test:mutation` | Changes the code of the packages and expects a unit test to fail. Takes about ten minutes. For one package: `pnpm --filter @lordpluha/mfecp-react test:mutation`. The minimum is in its `stryker.config.json` |
 | `pnpm e2e` | Browser tests in production mode. Needs `pnpm build` |
 | `pnpm e2e:dev` | The same against development servers, including HMR |
 | `pnpm test:skew` | Browser tests with the last release as remote, then as host. Needs `pnpm build` |
@@ -30,6 +30,7 @@ one at a time. If a port is taken, find out whose server it is; never kill a pro
 - `packages/vite`: build and dev server plugin for remotes.
 - `packages/webpack`: build plugin for remotes, for webpack and Rspack.
 - `packages/cli`: describes contracts as types, `mfecp pull` and `mfecp check`. Runs on Node with its own TypeScript.
+- `testing`: the unit tests that all adapters share, for hosts, remotes and server rendering.
 - `examples/hosts/*` and `examples/remotes/*`: every host shows every remote, in CSR, SSR, SSG and ISR. Tests in
   `examples/e2e`. See `examples/README.md`.
 - `spec/draft-0.md`, `docs/adr/`, `docs/guides/`.

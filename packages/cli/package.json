@@ -28,13 +28,16 @@
   "scripts": {
     "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
     "typecheck": "tsc --noEmit -p test",
-    "test": "vitest run"
+    "test": "vitest run --dir test",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@lordpluha/mfecp-core": "workspace:^",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@types/node": "^26.6.12",
     "vitest": "^5.1.2"
   }

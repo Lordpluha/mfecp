@@ -11,7 +11,7 @@
     "build": "pnpm build:packages && pnpm --filter \"./examples/remotes/*\" run build && node examples/serve/with-remotes.ts pnpm --filter \"./examples/hosts/*\" run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm --filter \"./packages/*\" run --if-present test",
-    "test:mutation": "pnpm --filter @lordpluha/mfecp-core run test:mutation",
+    "test:mutation": "pnpm --workspace-concurrency=1 --filter \"./packages/*\" run test:mutation",
     "e2e": "pnpm --filter @poc/e2e run e2e",
     "e2e:dev": "pnpm --filter @poc/e2e run e2e:dev",
     "changeset": "changeset",

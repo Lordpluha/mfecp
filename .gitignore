@@ -21,3 +21,4 @@ examples/hosts/sveltekit/build/
 reports/
 .stryker-tmp/
 packages/cli/test/.tmp-*/
+packages/*/test/.out-*/

@@ -98,6 +98,8 @@ export class MfecpPlugin {
     compiler.hooks.thisCompilation.tap('MfecpPlugin', (compilation) => {
       // After the hashes in the file names are final.
       compilation.hooks.processAssets.tap({ name: 'MfecpPlugin', stage: Compilation.PROCESS_ASSETS_STAGE_REPORT }, () => {
+        // Nothing will be written, and Rspack has already dropped the chunks.
+        if (compilation.errors.length && !options.optimization.emitOnErrors) return
         const emit = (name: string, source: string) => compilation.emitAsset(name, new sources.RawSource(source))
         const { name, version, server, types = true } = this.#options
         const components: Manifest['components'] = {}
@@ -105,8 +107,8 @@ export class MfecpPlugin {
           const files = compilation.entrypoints.get(key)?.getFiles() ?? []
           const script = compilation.entrypoints.get(key)?.getEntrypointChunk()
           const own = [...(script?.files ?? [])].find((file) => /\.m?js$/.test(file))
-          // The build has failed, and the bundler reports why.
-          if (!own) return
+          // This component has failed, and the bundler reports why.
+          if (!own) continue
           components[key] = {
             entry: `./${own}`,
             css: files.filter((file) => file.endsWith('.css')).map((file) => `./${file}`),
@@ -150,6 +152,8 @@ export default handler`
     options.output.assetModuleFilename ??= 'assets/[name]-[contenthash:8][ext]'
     options.output.publicPath ??= publicPath
     options.module.generator ??= {}
+    // Rspack reads only the second one.
     options.module.generator.asset = { emit: false, ...options.module.generator.asset }
+    options.module.generator['asset/resource'] = { emit: false, ...options.module.generator['asset/resource'] }
   }
 }

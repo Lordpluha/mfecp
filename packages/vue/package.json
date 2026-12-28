@@ -33,7 +33,9 @@
   },
   "scripts": {
     "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run --dir test",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@lordpluha/mfecp-core": "workspace:^"
@@ -42,7 +44,12 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "vue": "^3.5.48",
-    "typescript": "^6.0.3"
+    "@poc/testing": "workspace:*",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   }
 }
