@@ -15,6 +15,8 @@ const LABELS: Record<Remote, string> = {
   angular: 'Remote Angular',
   tanstack: 'Remote TanStack Start',
   next: 'Remote Next.js',
+  webpack: 'Remote webpack',
+  rspack: 'Remote Rspack',
 }
 
 const button = (page: Page, name: string) => page.getByRole('button', { name })
@@ -118,11 +120,16 @@ test('an unreachable remote names CORS as a possible reason', async ({ page }) =
   await expect(card(page)).toBeVisible()
 })
 
+/** Only Vite updates a page of another origin in place. The other builds need a reload. */
+const RELOADS = ['next', 'webpack', 'rspack']
 const SOURCES: Partial<Record<Remote, string>> = {
   react: 'ReviewCard.tsx',
   vue: 'ReviewCard.vue',
   svelte: 'ReviewCard.svelte',
   angular: 'review-card.ts',
+  next: 'ReviewCard.tsx',
+  webpack: 'ReviewCard.tsx',
+  rspack: 'ReviewCard.vue',
 }
 for (const [remote, source] of Object.entries(SOURCES))
   test(`an edit in the ${remote} remote reaches a host of another framework`, async ({ page }) => {
@@ -134,7 +141,12 @@ for (const [remote, source] of Object.entries(SOURCES))
     await expect(card(page)).toBeVisible()
     try {
       await writeFile(file, original.replace('Show details', 'More'))
-      await expect(button(page, 'More')).toBeVisible()
+      if (RELOADS.includes(remote))
+        await expect(async () => {
+          await page.reload()
+          await expect(button(page, 'More')).toBeVisible({ timeout: 1_000 })
+        }).toPass()
+      else await expect(button(page, 'More')).toBeVisible()
     } finally {
       await writeFile(file, original)
     }
@@ -145,6 +157,8 @@ for (const [remote, port] of Object.entries(REMOTES))
     const manifest = (port: number) => `http://localhost:${port}/mfecp/manifest.json`
     const cli = '../../packages/cli/dist/cli.js'
     // Rejects unless the exit code is 0.
-    const { stdout } = await promisify(execFile)('node', [cli, 'check', manifest(REMOTES.react), manifest(port)])
-    expect(stdout).toBe('Compatible\n')
+    const check = () => promisify(execFile)('node', [cli, 'check', manifest(REMOTES.react), manifest(port)])
+    // In development, the edits of another test make some remotes write their files again just now.
+    if (dev && RELOADS.includes(remote)) await expect(check).toPass()
+    expect((await check()).stdout).toBe('Compatible\n')
   })

@@ -8,7 +8,7 @@ Brings the contract of a deployed MFECP remote into a host, and finds incompatib
 npm install -D @lordpluha/mfecp-cli
 ```
 
-The packages are on GitHub Packages, which needs a one-time setup and a token: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+Other package managers, CI and error messages: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
 
 ## Use
 

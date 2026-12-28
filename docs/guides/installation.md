@@ -1,12 +1,11 @@
 # Installation
 
-The packages are public and live in GitHub Packages, which wants a token even for public packages. Two things are needed: the registry for the
-`@lordpluha` scope, and a token.
+The packages are on [npmjs.com](https://www.npmjs.com/~lordpluha), from version 0.5.0. They need no token and no setup.
 
 | Role | Packages |
 | --- | --- |
 | Host | the adapter of its framework |
-| Remote | the adapter of its framework, plus `@lordpluha/mfecp-vite` as a dev dependency |
+| Remote | the adapter of its framework, plus `@lordpluha/mfecp-vite` or `@lordpluha/mfecp-webpack` as a dev dependency |
 | Host with TypeScript | also `@lordpluha/mfecp-cli` as a dev dependency, to [pull contracts](contracts.md) |
 
 | Package | Works with |
@@ -16,42 +15,13 @@ The packages are public and live in GitHub Packages, which wants a token even fo
 | `@lordpluha/mfecp-svelte` | Svelte 5.29 or later |
 | `@lordpluha/mfecp-angular` | Angular 22, including `@angular/platform-server` |
 | `@lordpluha/mfecp-vite` | Vite 8 |
+| `@lordpluha/mfecp-webpack` | webpack 5 or Rspack 2 |
 
-`@lordpluha/mfecp-core` comes with each of them. Use version 0.2.0 or later: 0.1.0 has no Vue, Svelte or
-Angular adapter and lacks much of what these guides describe.
+`@lordpluha/mfecp-core` comes with each of them.
 
 Requirements: Node 22.12 or later for Vite 8, and an ESM project. The repository's own tests run on Node 24.
 
-## 1. Registry
-
-**npm, pnpm, Yarn 1 and Bun** read `.npmrc`. Commit it, it holds no secret:
-
-```ini
-@lordpluha:registry=https://npm.pkg.github.com
-```
-
-**Yarn 2 and later** reads `.yarnrc.yml` instead:
-
-```yaml
-npmScopes:
-  lordpluha:
-    npmRegistryServer: "https://npm.pkg.github.com"
-    npmAuthToken: "${GITHUB_PACKAGES_TOKEN}"
-```
-
-## 2. Token
-
-Create a classic personal access token with only the `read:packages` scope. GitHub Packages does not accept
-fine-grained tokens for npm. Keep it out of the project:
-
-```sh
-npm config set //npm.pkg.github.com/:_authToken <token> --location=user
-```
-
-npm, pnpm, Yarn 1 and Bun read the file this writes, `~/.npmrc`. For Yarn 2 and later, set the environment
-variable `GITHUB_PACKAGES_TOKEN` from the example above.
-
-## 3. Install
+## 1. Install
 
 A **host** needs only the adapter:
 
@@ -73,7 +43,7 @@ A **remote** needs the adapter from above and the Vite plugin:
 
 Replace `react` with `vue`, `svelte` or `angular` as needed.
 
-## 4. Add the plugin to the remote
+## 2. Add the plugin to the remote
 
 ```ts
 // vite.config.ts
@@ -98,7 +68,7 @@ export default defineConfig({
 
 `pnpm test:install` in this repository installs the packages with npm, pnpm, Yarn 1, Yarn 4 (Plug'n'Play)
 and Bun, then builds a remote and renders it. It covers the React, Vue, Svelte and Vite packages but not Angular, and uses
-a local registry without a token.
+a local registry.
 
 ## A fresh release is not found
 
@@ -115,28 +85,35 @@ npmPreapprovedPackages: ["@lordpluha/*"]
 minimumReleaseAgeExclude: ["@lordpluha/*"]
 ```
 
-## GitHub Actions of another repository
+## GitHub Packages instead
 
-For public packages the token of the workflow should be enough. This has not been tested here since the packages became public.
+Every release is also on GitHub Packages, versions before 0.5.0 only there. That registry wants a token even for public
+packages: a classic one with the scope `read:packages`.
+
+```ini
+# .npmrc of the project, for npm, pnpm, Yarn 1 and Bun
+@lordpluha:registry=https://npm.pkg.github.com
+```
+
+```sh
+npm config set //npm.pkg.github.com/:_authToken <token> --location=user
+```
+
+Yarn 2 and later reads `.yarnrc.yml` instead:
 
 ```yaml
-permissions:
-  contents: read
-  packages: read
-steps:
-  - uses: actions/setup-node@v7
-    with:
-      registry-url: https://npm.pkg.github.com
-      scope: '@lordpluha'
-  - run: npm ci
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+npmScopes:
+  lordpluha:
+    npmRegistryServer: "https://npm.pkg.github.com"
+    npmAuthToken: "${GITHUB_PACKAGES_TOKEN}"
 ```
+
+**To move to npmjs.com**, delete these lines and install again. The lock file may contain addresses of the old registry.
 
 ## Troubleshooting
 
 | Message | Cause |
 | --- | --- |
-| `401 Unauthorized` | No token, or it is expired |
-| `403 Forbidden` | The token lacks `read:packages` |
-| `404 Not Found` on `registry.npmjs.org` | The scope is not mapped to GitHub Packages |
+| `401 Unauthorized` from `npm.pkg.github.com` | The project still uses GitHub Packages, without a valid token |
+| `403 Forbidden` from `npm.pkg.github.com` | The token lacks `read:packages` |
+| `404 Not Found` on `registry.npmjs.org` | A version before 0.5.0 |

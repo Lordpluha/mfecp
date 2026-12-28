@@ -66,24 +66,12 @@ server-rendered remote works in a client-side host.
 | SSG | the same five |
 | ISR | Next.js, Nuxt |
 
-Each was tested with six remotes: React, Vue, Svelte and Angular on Vite, TanStack Start (SSR), and Next.js (ISR,
-without server rendering for hosts). See the [examples](examples).
+Each was tested with eight remotes: React, Vue, Svelte and Angular on Vite, React on webpack, Vue on Rspack, TanStack
+Start (SSR) and Next.js (ISR). See the [examples](examples).
 
 ## Install
 
-The packages are public, but on GitHub Packages, which wants a token even for public ones. Once per project, add this line to `.npmrc`:
-
-```ini
-@lordpluha:registry=https://npm.pkg.github.com
-```
-
-Once per machine, save a classic GitHub token with the `read:packages` scope:
-
-```sh
-npm config set //npm.pkg.github.com/:_authToken <token> --location=user
-```
-
-Then install the adapter of your framework: `react`, `vue`, `svelte` or `angular`.
+Install the adapter of your framework: `react`, `vue`, `svelte` or `angular`.
 
 ```sh
 # A host: only the adapter
@@ -94,8 +82,7 @@ npm install @lordpluha/mfecp-react
 npm install -D @lordpluha/mfecp-vite
 ```
 
-pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. See
-[Installation](docs/guides/installation.md) for that, for CI and for error messages, then continue with
+pnpm, Yarn and Bun work too, see [Installation](docs/guides/installation.md). Continue with
 [Getting started](docs/getting-started.md).
 
 ## Start here
@@ -107,8 +94,10 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | See the code for my framework | [Frameworks](docs/guides/frameworks.md) |
 | Share a contract and check compatibility | [Contracts](docs/guides/contracts.md) |
 | Render remotes on the server: SSR, SSG, ISR | [Server rendering](docs/guides/ssr.md) |
+| Build a remote with webpack or Rspack | [webpack and Rspack](docs/guides/webpack.md) |
 | Use images, fonts and files from `public/` | [Images and static files](docs/guides/assets.md) |
 | Share the session, language and theme, open dialogs | [Session, language, theme and dialogs](docs/guides/environment.md) |
+| Keep global styles out of the host | [Styles](docs/guides/styles.md) |
 | Configure CORS, caching and CSP | [CORS and deployment](docs/guides/cors.md) |
 | Keep downloads small | [Size](docs/guides/size.md) |
 | Look up an option or an error code | [API reference](docs/reference.md) |
@@ -125,6 +114,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
 | [`@lordpluha/mfecp-svelte`](packages/svelte) | Svelte adapter |
 | [`@lordpluha/mfecp-angular`](packages/angular) | Angular adapter |
 | [`@lordpluha/mfecp-vite`](packages/vite) | Vite plugin that builds and serves the components of a remote |
+| [`@lordpluha/mfecp-webpack`](packages/webpack) | The same for webpack and Rspack, without a development server |
 | [`@lordpluha/mfecp-cli`](packages/cli) | Pulls the contracts of a remote and finds incompatible changes |
 | [`@lordpluha/mfecp-core`](packages/core) | Contract types, loader, mount session, render endpoint. No framework |
 
@@ -136,6 +126,7 @@ pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. S
   [How to share a session, a language and a theme](docs/guides/environment.md).
 - **Props are not validated at runtime.** `mfecp check` compares the types before a deployment.
 - **Styles are not isolated** beyond what CSS Modules or scoped styles do.
+  [How to check a remote for global styles](docs/guides/styles.md).
 
 ## License
 

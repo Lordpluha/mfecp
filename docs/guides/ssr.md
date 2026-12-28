@@ -51,6 +51,8 @@ export const Route = createFileRoute('/api/mfecp/$name')({
 })
 ```
 
+**Next.js**: see [Next.js remotes](frameworks.md#nextjs). **webpack and Rspack**: see [their guide](webpack.md#server-rendering).
+
 **Angular** remotes also need `@angular/platform-server`, and Vite has to process Angular's libraries:
 
 ```ts

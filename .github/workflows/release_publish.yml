@@ -72,6 +72,23 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$sha" --silent
           gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag --latest
 
+  # On its own: if npmjs.com refuses, the release is complete and this job can be repeated.
+  npm:
+    needs: [resolve, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Proves to npmjs.com which workflow this is. There is no token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm build:packages
+      - run: node scripts/publish-npm.mjs
+
   back-merge:
     needs: [resolve, publish]
     runs-on: ubuntu-latest
@@ -79,7 +96,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     steps:
       - name: Open the back-merge pull request
         env:
@@ -92,5 +108,4 @@ jobs:
           gh pr create --base develop --head "$branch" \
             --title "chore(release): back-merge $TAG into develop" \
             --body "Brings the version bump and the consumed changesets of $TAG back to develop. Use a merge commit, not a squash: the next cut checks that develop contains master."
-          # GitHub does not start CI for a pull request opened with GITHUB_TOKEN.
-          gh workflow run ci.yml --ref "$branch"
+          echo "::notice::Close and reopen the pull request to start CI."

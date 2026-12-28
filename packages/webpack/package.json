@@ -1,0 +1,65 @@
+{
+  "name": "@lordpluha/mfecp-webpack",
+  "version": "0.5.0",
+  "description": "webpack and Rspack plugin that builds components exposed through MFECP.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lordpluha/mfecp.git",
+    "directory": "packages/webpack"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./assets": {
+      "types": "./dist/assets.d.ts",
+      "default": "./dist/assets.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run --dir test",
+    "test:mutation": "stryker run"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-cli": "workspace:^",
+    "@lordpluha/mfecp-core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@rspack/core": "^2.0.0",
+    "webpack": "^5.100.0"
+  },
+  "peerDependenciesMeta": {
+    "@rspack/core": {
+      "optional": true
+    },
+    "webpack": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@rspack/core": "^2.3.7",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@swc/core": "^1.16.32",
+    "@types/node": "^26.6.12",
+    "css-loader": "^7.1.5",
+    "mini-css-extract-plugin": "^2.10.2",
+    "react": "19.3.1",
+    "swc-loader": "^0.2.7",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "webpack": "^5.114.4"
+  }
+}

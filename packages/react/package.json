@@ -1,6 +1,6 @@
 {
   "name": "@lordpluha/mfecp-react",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "React adapter for MFECP: consume remote components and expose your own.",
   "license": "Apache-2.0",
   "repository": {
@@ -33,7 +33,9 @@
   },
   "scripts": {
     "build": "rm -rf .build && tsc --outDir .build && rm -rf dist && mv .build dist",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run --dir test",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@lordpluha/mfecp-core": "workspace:^"
@@ -43,10 +45,15 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@poc/testing": "workspace:*",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

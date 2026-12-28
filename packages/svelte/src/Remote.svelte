@@ -24,7 +24,7 @@
     all: AnyProps
   }
 
-  const OWN = { ssr: true, fallback: true, errorFallback: true }
+  const OWN = ['ssr', 'fallback', 'errorFallback']
 
   type Status = { state: 'loading' | 'ready' } | { state: 'failed'; error: MfecpError }
 
@@ -34,7 +34,7 @@
   const errorFallback = $derived(all.errorFallback as Snippet<[MfecpError, () => void]> | undefined)
   const input = $derived.by(() => {
     // The compiler adds keys of its own, such as `$$slots`.
-    const passed = Object.entries(all).filter(([key]) => !key.startsWith('$$') && !(key in OWN))
+    const passed = Object.entries(all).filter(([key]) => !key.startsWith('$$') && !OWN.includes(key))
     return splitProps(Object.fromEntries(passed))
   })
 
