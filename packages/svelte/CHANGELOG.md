@@ -1,5 +1,13 @@
 # @lordpluha/mfecp-svelte
 
+## 0.5.0
+
+### Patch Changes
+
+- ea6d42d: Internal: unit and mutation tests for every package.
+- Updated dependencies [1a3b683]
+  - @lordpluha/mfecp-core@0.5.0
+
 ## 0.4.1
 
 ### Patch Changes
