@@ -6,6 +6,7 @@ import {
   loadManifest,
   loadRemoteComponent,
   type MountContext,
+  preloadRemoteComponent,
   PROTOCOL_VERSION,
   type RemoteComponent,
   type ServerRendered,
@@ -100,6 +101,25 @@ it('removes a stylesheet that failed, and requests it again on retry', async () 
   await flush()
   links[1]!.dispatchEvent(new Event('load'))
   await second
+})
+
+it('preloads everything that a mount needs', async () => {
+  const importModule = vi.fn(async () => ({ default: exposed().component }))
+  const preloaded = preloadRemoteComponent({ manifest, name: 'Card' }, { importModule })
+  await flush()
+  links[0]!.dispatchEvent(new Event('load'))
+  await expect(preloaded).resolves.toBeUndefined()
+  expect(importModule).toHaveBeenCalledExactlyOnceWith(new URL('./card.js', manifest).href)
+  await load(exposed().component)
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(links).toHaveLength(1)
+})
+
+it('leaves the failure of a preload to the mount', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })))
+  await expect(preloadRemoteComponent({ manifest, name: 'Card' })).resolves.toBeUndefined()
+  await expect(load(exposed().component)).rejects.toMatchObject({ code: 'MANIFEST_UNAVAILABLE' })
+  expect(fetch).toHaveBeenCalledTimes(2)
 })
 
 /** A page with server-rendered HTML, and a session that mounts `component` into it. */

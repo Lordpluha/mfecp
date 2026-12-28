@@ -4,7 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { createRemoteComponent } from '../src/host.js'
+import { createRemoteComponent, preloadRemoteComponent } from '../src/host.js'
 
 const slots = {
   fallback: <i>loading</i>,
@@ -29,7 +29,7 @@ testHost({
       },
     }
   },
-})
+}, { preloadRemoteComponent })
 
 describe('React host', () => {
   const reference = { manifest: 'https://remote.test/react/manifest.json', name: 'Card' }

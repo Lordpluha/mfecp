@@ -16,7 +16,7 @@ import {
 } from '@lordpluha/mfecp-core'
 import { camelize, defineComponent, Fragment, h, onBeforeUnmount, onMounted, onUpdated, shallowRef, type VNode } from 'vue'
 
-export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
   /** Shown until the remote has rendered, unless `ssr` is given. */

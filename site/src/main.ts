@@ -1,5 +1,5 @@
 import '@fontsource-variable/archivo/wdth.css'
-import { createSession, loadRemoteComponent, type Session } from '@lordpluha/mfecp-core'
+import { createSession, loadRemoteComponent, preloadRemoteComponent, type Session } from '@lordpluha/mfecp-core'
 import type { ReviewCardContract } from '@poc/contract'
 import changes from 'virtual:changes'
 import './style.css'
@@ -64,6 +64,8 @@ function props(): ReviewCardContract['props'] {
   return { product: String(data.get('product')), ...(note && { note }) }
 }
 
+const reference = (name: string) => ({ manifest: new URL(`remotes/${name}/mfecp/manifest.json`, base).href, name: 'ReviewCard' })
+
 function show() {
   session?.dispose()
   failure.hidden = true
@@ -73,7 +75,7 @@ function show() {
   session = createSession<ReviewCardContract>({
     target,
     props: props(),
-    load: () => loadRemoteComponent({ manifest: new URL(`remotes/${remote}/mfecp/manifest.json`, base).href, name: 'ReviewCard' }),
+    load: () => loadRemoteComponent(reference(remote)),
     onEvent: (_event, payload) => {
       received.textContent = JSON.stringify(payload)
     },
@@ -90,6 +92,10 @@ function show() {
 radios(byId('choices'), 'remote', Object.entries(REMOTES), remote, (value) => {
   remote = value
   show()
+})
+byId('choices').addEventListener('pointerover', (event) => {
+  const input = (event.target as HTMLElement).closest('label')?.querySelector('input')
+  if (input) void preloadRemoteComponent(reference(input.value))
 })
 form.addEventListener('input', () => session?.update(props()))
 form.addEventListener('submit', (event) => event.preventDefault())

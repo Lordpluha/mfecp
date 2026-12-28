@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadManifest, loadRemoteComponent, MfecpError, PROTOCOL_VERSION } from '../src/index.js'
+import { loadManifest, loadRemoteComponent, MfecpError, preloadRemoteComponent, PROTOCOL_VERSION } from '../src/index.js'
 
 const valid = {
   protocol: PROTOCOL_VERSION,
@@ -155,4 +155,11 @@ describe('contract number', () => {
     const body = { ...valid, components: { A: { ...valid.components.A, ...item } } }
     await expect(loadFor(undefined, body)).rejects.toMatchObject({ code: 'MANIFEST_INVALID' })
   })
+})
+
+it('preloads nothing on a server', async () => {
+  const fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+  await preloadRemoteComponent({ manifest: 'https://server.example/manifest.json', name: 'A' })
+  expect(fetchMock).not.toHaveBeenCalled()
 })

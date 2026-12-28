@@ -180,3 +180,13 @@ export async function loadRemoteComponent<C extends Contract>(
   entries.set(component, entry)
   return component as unknown as RemoteComponent<C>
 }
+
+/**
+ * Loads a component before it is needed, such as when the pointer reaches the button that will show it.
+ * Mounts then find it loaded. Pass the reference and the options of the mount. Does nothing on a server.
+ */
+export async function preloadRemoteComponent(reference: RemoteReference, options?: LoadOptions): Promise<void> {
+  if (typeof document === 'undefined') return
+  // Nobody has asked for the component yet. The mount tries again and reports what is wrong.
+  await loadRemoteComponent(reference, options).catch(() => {})
+}

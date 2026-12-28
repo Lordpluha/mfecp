@@ -61,7 +61,7 @@ function createRemote({ hydrates = false }: { hydrates?: boolean } = {}) {
 }
 
 /** What every host adapter has to do. The rules of the session itself have tests in the core. */
-export function testHost(driver: HostDriver) {
+export function testHost(driver: HostDriver, { preloadRemoteComponent }: Pick<typeof import('@lordpluha/mfecp-core'), 'preloadRemoteComponent'>) {
   const cleanups: Array<() => Promise<void> | void> = []
 
   async function setup(input: HostInput, given: { hydrates?: boolean; gate?: Promise<void>; failure?: Error; options?: LoadOptions } = {}) {
@@ -99,6 +99,21 @@ export function testHost(driver: HostDriver) {
       expect(host.container.querySelector('i')).toBeNull()
       expect(host.element().textContent).toBe('{"n":1}')
       expect(host.container.querySelector('button')).toBeNull()
+    })
+
+    it('mounts what was preloaded without another request for the manifest', async () => {
+      const remote = createRemote()
+      const request = vi.fn(fetch)
+      vi.stubGlobal('fetch', request)
+      const options = { importModule: remote.importModule }
+      await preloadRemoteComponent(remote.reference, options)
+      expect(remote.importModule).toHaveBeenCalledOnce()
+      const container = document.createElement('main')
+      document.body.append(container)
+      const host = await driver.render(container, remote.reference, options, { all: { n: 1 } })
+      cleanups.push(() => host.unmount(), () => container.remove())
+      await vi.waitFor(() => expect(remote.contexts).toHaveLength(1))
+      expect(request).toHaveBeenCalledOnce()
     })
 
     it('works without a fallback', async () => {
