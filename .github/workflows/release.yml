@@ -117,7 +117,7 @@ jobs:
             gh api graphql --input - --silent
 
           {
-            echo "Merging this pull request publishes \`v$VERSION\` to GitHub Packages,"
+            echo "Merging this pull request publishes \`v$VERSION\` to npmjs.com and GitHub Packages,"
             echo "then creates the tag and the GitHub Release."
             echo
             cat "$RUNNER_TEMP/notes.md"

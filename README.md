@@ -71,19 +71,7 @@ Start (SSR) and Next.js (ISR). See the [examples](examples).
 
 ## Install
 
-The packages are public, but on GitHub Packages, which wants a token even for public ones. Once per project, add this line to `.npmrc`:
-
-```ini
-@lordpluha:registry=https://npm.pkg.github.com
-```
-
-Once per machine, save a classic GitHub token with the `read:packages` scope:
-
-```sh
-npm config set //npm.pkg.github.com/:_authToken <token> --location=user
-```
-
-Then install the adapter of your framework: `react`, `vue`, `svelte` or `angular`.
+Install the adapter of your framework: `react`, `vue`, `svelte` or `angular`.
 
 ```sh
 # A host: only the adapter
@@ -94,8 +82,7 @@ npm install @lordpluha/mfecp-react
 npm install -D @lordpluha/mfecp-vite
 ```
 
-pnpm, Yarn and Bun work too. Yarn 2 and later need another configuration file. See
-[Installation](docs/guides/installation.md) for that, for CI and for error messages, then continue with
+pnpm, Yarn and Bun work too, see [Installation](docs/guides/installation.md). Continue with
 [Getting started](docs/getting-started.md).
 
 ## Start here
