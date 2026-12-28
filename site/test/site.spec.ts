@@ -43,6 +43,20 @@ test('the page hosts every remote, passes props and receives events', async ({ p
   expect(problems).toEqual([])
 })
 
+test('the pointer loads a card before the click', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('#card').getByTestId('card')).toBeVisible()
+  const entry = page.waitForResponse(/remotes\/svelte\/assets\/ReviewCard-.*\.js/)
+  await page.getByRole('radio', { name: 'Svelte' }).hover()
+  await entry
+  await page.waitForLoadState('networkidle')
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(request.url()))
+  await page.getByRole('radio', { name: 'Svelte' }).check()
+  await expect(page.locator('#card').getByTestId('remote')).toHaveText('Remote Svelte')
+  expect(requests.filter((url) => /\.(js|json|css)$/.test(url))).toEqual([])
+})
+
 test('a crash leaves the page working, and the card can be loaded again', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('#card').getByTestId('card')).toBeVisible()

@@ -3,7 +3,7 @@ import '@angular/compiler'
 import { type HostInput, testHost } from '@poc/testing'
 import { Component, createComponent, provideZonelessChangeDetection, signal } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
-import { createRemoteComponent, MfecpRemote } from '../dist/host.js'
+import { createRemoteComponent, MfecpRemote, preloadRemoteComponent } from '../dist/host.js'
 
 testHost({
   async render(container, reference, options, input) {
@@ -39,4 +39,4 @@ testHost({
       unmount: () => app.destroy(),
     }
   },
-})
+}, { preloadRemoteComponent })

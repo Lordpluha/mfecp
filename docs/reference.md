@@ -34,6 +34,12 @@ Besides the contract's props and handlers, the component accepts:
 | Failure, with `error` and `retry` | `errorFallback` | slot `errorFallback` | snippet `errorFallback` | `<ng-template #errorFallback>` |
 | Server-rendered HTML | `ssr` | `ssr` | `ssr` | `[ssr]` |
 
+### `preloadRemoteComponent(reference, options?)`
+
+Loads the manifest, the module and the stylesheets before the first mount, for example when the pointer reaches the
+button that shows the component. Pass what you pass to `createRemoteComponent`. A failure stays silent: the mount tries
+again and shows it. On a server it does nothing.
+
 ## Host servers: `@lordpluha/mfecp-<framework>/server`
 
 ### `renderRemoteComponent<C>(reference, props, options?)`

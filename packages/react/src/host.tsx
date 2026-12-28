@@ -18,7 +18,7 @@ import {
 } from '@lordpluha/mfecp-core'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
   /** Result of `renderRemoteComponent`. Read once, on the first render. */

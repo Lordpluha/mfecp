@@ -30,7 +30,7 @@ import {
 } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
 
-export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 declare const contract: unique symbol
 
