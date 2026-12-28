@@ -6,4 +6,6 @@ export default {
   exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts' },
   server: '/api/mfecp',
   origin: process.env.PUBLIC_ORIGIN ?? 'http://localhost:4241',
+  // The public demo serves this remote from a folder.
+  base: process.env.PUBLIC_BASE,
 } satisfies MfecpOptions

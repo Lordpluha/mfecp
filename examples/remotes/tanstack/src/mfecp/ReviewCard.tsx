@@ -11,15 +11,18 @@ export function ReviewCard({ product, note, onRate }: ContractProps<ReviewCardCo
   const [stars, setStars] = useState(0)
   const [open, setOpen] = useState(false)
 
-  const [count, setCount] = useState<number>()
+  const [count, setCount] = useState<number | null>()
 
   useEffect(() => {
     const controller = new AbortController()
+    setCount(undefined)
     // This module's own origin is the remote's, whichever page it runs in.
     fetch(new URL(`/api/reviews/${product}`, new URL(import.meta.url).origin), { signal: controller.signal })
-      .then((response) => response.json())
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
       .then((body: { count: number }) => setCount(body.count))
-      .catch(() => {})
+      .catch(() => {
+        if (!controller.signal.aborted) setCount(null)
+      })
     return () => controller.abort()
   }, [product])
 
@@ -54,7 +57,7 @@ export function ReviewCard({ product, note, onRate }: ContractProps<ReviewCardCo
       </button>
       <Suspense fallback={<p>Loading details…</p>}>{open && <Details />}</Suspense>
       <small data-testid="remote">Remote TanStack Start, React {version}</small>
-      <span data-testid="count">{count === undefined ? 'Counting reviews…' : `${count} reviews`}</span>
+      <span data-testid="count">{count === undefined ? 'Counting reviews…' : count === null ? 'Number of reviews unavailable' : `${count} reviews`}</span>
     </article>
   )
 }

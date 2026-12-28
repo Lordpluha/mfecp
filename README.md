@@ -23,6 +23,8 @@ ReviewCard: props.product was removed
 />
 ```
 
+**[Try it in the browser](https://lordpluha.github.io/mfecp/)**: four hosts and eight remotes, in every combination.
+
 > **Status: proof of concept.** Every API may change.
 
 ## When to use it
