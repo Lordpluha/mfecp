@@ -1,7 +1,7 @@
 # Releasing
 
 Packages go to npmjs.com and to GitHub Packages, as public packages of the account `lordpluha` on both. GitHub requires
-the scope to match the owner, hence `@lordpluha/mfecp-*`.
+the scope to match the owner, hence `@lordpluha/mfecp-*`. The one package without a scope, `mfecp`, is on npmjs.com only.
 How to install them: [Installation](guides/installation.md).
 
 ## Release
@@ -44,5 +44,5 @@ Then name the workflow as the publisher. **Do this shortly before the next relea
 is published with it within two days.
 
 ```sh
-npm trust github @lordpluha/mfecp-<name> --file release_publish.yml --repo Lordpluha/mfecp --allow-publish
+npm trust github <package> --file release_publish.yml --repo Lordpluha/mfecp --allow-publish
 ```

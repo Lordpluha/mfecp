@@ -3,7 +3,7 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "format": false,
-  "fixed": [["@lordpluha/mfecp-*"]],
+  "fixed": [["@lordpluha/mfecp-*", "mfecp"]],
   "linked": [],
   "access": "public",
   "baseBranch": "develop",

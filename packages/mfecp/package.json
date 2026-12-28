@@ -1,0 +1,21 @@
+{
+  "name": "mfecp",
+  "version": "0.5.0",
+  "description": "The mfecp command: pulls and checks the contracts of MFECP components.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lordpluha/mfecp.git",
+    "directory": "packages/mfecp"
+  },
+  "type": "module",
+  "bin": {
+    "mfecp": "./cli.js"
+  },
+  "files": [
+    "cli.js"
+  ],
+  "dependencies": {
+    "@lordpluha/mfecp-cli": "workspace:^"
+  }
+}
