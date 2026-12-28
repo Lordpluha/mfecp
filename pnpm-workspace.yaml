@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - testing
+  - site
   - examples/*
   - examples/*/*
 # Their prebuilt binaries are enough.

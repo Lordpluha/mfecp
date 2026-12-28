@@ -1,0 +1,23 @@
+{
+  "name": "@poc/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4290 --strictPort",
+    "build": "node build.mjs",
+    "start": "vite preview --port 4290 --strictPort",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@lordpluha/mfecp-core": "workspace:*",
+    "@poc/contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}

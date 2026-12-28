@@ -29,9 +29,14 @@ export const REMOTES = Object.keys(PORTS)
 /** Remotes for pages that are rendered during the build, which an outage would break. */
 export const STATIC_REMOTES = REMOTES.filter((remote) => remote !== 'offline' && remote !== 'client-only')
 
+/** Set in the pages of the public demo, where every remote is a folder of one site. See `site/build.mjs`. */
+const { REMOTES_URL } = globalThis as { REMOTES_URL?: string }
+
 /** Every remote implements the same contract, so a host picks one by name and changes nothing else. */
 export const reviewCard = (remote: string) => ({
-  manifest: `http://localhost:${PORTS[remote] ?? PORTS.react}/mfecp/manifest.json`,
+  manifest: REMOTES_URL
+    ? `${REMOTES_URL}/${remote}/mfecp/manifest.json`
+    : `http://localhost:${PORTS[remote] ?? PORTS.react}/mfecp/manifest.json`,
   name: 'ReviewCard',
 })
 

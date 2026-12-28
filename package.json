@@ -14,6 +14,7 @@
     "test:mutation": "pnpm --workspace-concurrency=1 --filter \"./packages/*\" run test:mutation",
     "e2e": "pnpm --filter @poc/e2e run e2e",
     "e2e:dev": "pnpm --filter @poc/e2e run e2e:dev",
+    "build:site": "pnpm build:packages && pnpm --filter @poc/site run build",
     "changeset": "changeset",
     "changeset:version": "changeset version && node scripts/sync-root-version.mjs",
     "test:install": "node scripts/test-install.mjs",
