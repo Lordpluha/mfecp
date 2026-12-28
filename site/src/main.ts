@@ -1,6 +1,7 @@
 import '@fontsource-variable/archivo/wdth.css'
 import { createSession, loadRemoteComponent, type Session } from '@lordpluha/mfecp-core'
 import type { ReviewCardContract } from '@poc/contract'
+import changes from 'virtual:changes'
 import './style.css'
 
 const REMOTES = {
@@ -18,10 +19,39 @@ const HOSTS = { react: 'React', vue: 'Vue', svelte: 'Svelte', angular: 'Angular'
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const base = new URL(import.meta.env.BASE_URL, location.href)
 
+function radios(target: HTMLElement, name: string, options: [value: string, label: string][], selected: string, onChange: (value: string) => void) {
+  for (const [value, label] of options) {
+    const item = document.createElement('label')
+    item.className = 'choice'
+    const input = document.createElement('input')
+    Object.assign(input, { type: 'radio', name, value, checked: value === selected })
+    item.append(input, label)
+    target.append(item)
+  }
+  target.addEventListener('change', (event) => onChange((event.target as HTMLInputElement).value))
+}
+
+// What `mfecp check` says about a change. The build has asked it, see `changes.ts`.
+
+function showChange(index: string) {
+  const { lines, problems } = changes[Number(index)]!
+  byId('contract').replaceChildren(
+    ...lines.map(({ text, kind }) => {
+      const line = document.createElement(kind === 'removed' ? 'del' : kind === 'added' ? 'ins' : 'span')
+      line.textContent = `${kind === 'removed' ? '-' : kind === 'added' ? '+' : ' '} ${text}\n`
+      return line
+    }),
+  )
+  byId('verdict').classList.toggle('verdict-breaks', problems.length > 0)
+  byId('verdict-title').textContent = problems.length ? 'No. The pipeline stops, the live version stays.' : 'Yes. Every page keeps working.'
+  byId('report').textContent = [...problems, problems.length ? `${problems.length} incompatible change(s)` : 'Compatible'].join('\n')
+}
+radios(byId('changes'), 'change', changes.map(({ label }, index) => [String(index), label]), '0', showChange)
+showChange('0')
+
 // The page itself is a host, on the core package alone.
 
 const form = byId<HTMLFormElement>('host-form')
-const choices = byId('choices')
 const card = byId('card')
 const failure = byId('failure')
 const received = byId('received')
@@ -57,16 +87,8 @@ function show() {
   })
 }
 
-for (const [value, label] of Object.entries(REMOTES)) {
-  const item = document.createElement('label')
-  item.className = 'choice'
-  const input = document.createElement('input')
-  Object.assign(input, { type: 'radio', name: 'remote', value, checked: value === remote })
-  item.append(input, label)
-  choices.append(item)
-}
-choices.addEventListener('change', (event) => {
-  remote = (event.target as HTMLInputElement).value
+radios(byId('choices'), 'remote', Object.entries(REMOTES), remote, (value) => {
+  remote = value
   show()
 })
 form.addEventListener('input', () => session?.update(props()))

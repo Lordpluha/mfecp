@@ -1160,6 +1160,9 @@ importers:
         specifier: workspace:*
         version: link:../examples/contract
     devDependencies:
+      '@lordpluha/mfecp-cli':
+        specifier: workspace:*
+        version: link:../packages/cli
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1

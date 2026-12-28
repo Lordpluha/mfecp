@@ -15,6 +15,18 @@ function watch(page: Page) {
   return problems
 }
 
+test('the first screen shows what the check says about a change', async ({ page }) => {
+  await page.goto('./')
+  const verdict = page.locator('#verdict')
+  await expect(verdict).toContainText('No.')
+  await expect(verdict).toContainText('ReviewCard: props.product was removed')
+  await expect(verdict).toContainText('2 incompatible change(s)')
+  await page.getByRole('radio', { name: 'Add an optional prop' }).check()
+  await expect(verdict).toContainText('Yes.')
+  await expect(verdict).toContainText('Compatible')
+  await expect(page.locator('#contract')).toContainText('+   badge?: string')
+})
+
 test('the page hosts every remote, passes props and receives events', async ({ page }) => {
   const problems = watch(page)
   await page.goto('./')
