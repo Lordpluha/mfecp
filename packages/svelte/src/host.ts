@@ -10,7 +10,7 @@ import type {
 import type { Component, ComponentInternals, Snippet } from 'svelte'
 import Remote from './Remote.svelte'
 
-export { type EventHandlers, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, type MountReport, observeRemotes, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSnippets {
   /** Result of `renderRemoteComponent`. Read once, on creation. */

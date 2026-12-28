@@ -60,8 +60,11 @@ function createRemote({ hydrates = false }: { hydrates?: boolean } = {}) {
   return { reference: { manifest: url, name: 'Card' }, entry: `https://remote.test/${count}/card.js`, contexts, targets, update, unmount, state, importModule }
 }
 
+/** What every host entry exports from the core. */
+type Exports = Pick<typeof import('@lordpluha/mfecp-core'), 'observeRemotes' | 'preloadRemoteComponent'>
+
 /** What every host adapter has to do. The rules of the session itself have tests in the core. */
-export function testHost(driver: HostDriver, { preloadRemoteComponent }: Pick<typeof import('@lordpluha/mfecp-core'), 'preloadRemoteComponent'>) {
+export function testHost(driver: HostDriver, { observeRemotes, preloadRemoteComponent }: Exports) {
   const cleanups: Array<() => Promise<void> | void> = []
 
   async function setup(input: HostInput, given: { hydrates?: boolean; gate?: Promise<void>; failure?: Error; options?: LoadOptions } = {}) {
@@ -114,6 +117,17 @@ export function testHost(driver: HostDriver, { preloadRemoteComponent }: Pick<ty
       cleanups.push(() => host.unmount(), () => container.remove())
       await vi.waitFor(() => expect(remote.contexts).toHaveLength(1))
       expect(request).toHaveBeenCalledOnce()
+    })
+
+    it('reports its mounts and failures', async () => {
+      const listener = vi.fn()
+      cleanups.push(observeRemotes(listener))
+      const host = await setup({ all: { n: 1 } })
+      await host.ready()
+      expect(listener).toHaveBeenCalledExactlyOnceWith({ reference: host.reference, durationMs: expect.any(Number), mounted: true })
+      host.contexts[0]!.onError(new Error('late'))
+      await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2))
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ reference: host.reference, mounted: true, error: expect.objectContaining({ code: 'REMOTE_FAILED' }) }))
     })
 
     it('works without a fallback', async () => {

@@ -1,11 +1,14 @@
 import { shallowEqual } from './adapter.js'
 import type { Contract, Instance, RemoteComponent } from './contract.js'
 import { MfecpError, toMfecpError } from './errors.js'
-import { DEFAULT_TIMEOUT_MS, entryOf } from './loader.js'
+import { DEFAULT_TIMEOUT_MS, entryOf, type RemoteReference } from './loader.js'
+import { notify } from './observe.js'
 import type { ServerRendered } from './ssr.js'
 
 export interface SessionOptions<C extends Contract> {
   target: HTMLElement
+  /** Names the component for `observeRemotes`. Without it the mount is not reported. */
+  reference?: RemoteReference<C>
   props: C['props']
   /** Given when `target` holds server-rendered HTML. */
   ssr?: ServerRendered<C>
@@ -30,11 +33,17 @@ export interface Session<C extends Contract> {
  * - `unmount` runs at most once, and nothing is delivered to the host after disposal.
  */
 export function createSession<C extends Contract>(options: SessionOptions<C>): Session<C> {
-  const { target, ssr, load, onEvent, onReady, onError, timeoutMs = DEFAULT_TIMEOUT_MS } = options
+  const { target, reference, ssr, load, onEvent, onReady, onError, timeoutMs = DEFAULT_TIMEOUT_MS } = options
   const controller = new AbortController()
   let props = options.props
   let instance: Instance<C> | undefined
   let disposed = false
+  let ready = false
+  const started = performance.now()
+
+  const tell = (error?: MfecpError) => {
+    if (reference) notify({ reference, durationMs: performance.now() - started, mounted: ready, ...(error && { error }) })
+  }
 
   const release = (mounted: Instance<C>) => {
     // Cleanup failures cannot be recovered from, and must not break the host's own teardown.
@@ -59,7 +68,9 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
   const fail = (error: unknown) => {
     if (disposed) return
     dispose()
-    onError(toMfecpError(error))
+    const reason = toMfecpError(error)
+    tell(reason)
+    onError(reason)
   }
 
   const timer = setTimeout(
@@ -97,7 +108,10 @@ export function createSession<C extends Contract>(options: SessionOptions<C>): S
       replacement.hidden = false
     }
     if (!shallowEqual(props as Record<string, unknown>, initial as Record<string, unknown>)) mounted.update(props)
-    if (!disposed) onReady?.()
+    if (disposed) return
+    ready = true
+    tell()
+    onReady?.()
   }
   start().catch(fail)
 
