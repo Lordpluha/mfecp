@@ -51,10 +51,28 @@ a {
 }
 
 /* The two copies, with the perforation between them. */
-.hero {
+.split {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  padding: 0;
+}
+
+.hero {
   min-height: min(100svh, 56rem);
+}
+
+/* The next pair of copies on the pad. */
+.live {
+  border-top: 1px solid var(--blue);
+}
+
+.live .host {
+  justify-content: center;
+  padding-top: 3rem;
+}
+
+.live .heading {
+  color: var(--blue);
 }
 
 .host {
@@ -99,7 +117,7 @@ a {
   margin: auto 0 1rem;
   padding-top: 3rem;
   color: var(--blue);
-  font-size: clamp(2.75rem, 6.6vw, 6.25rem);
+  font-size: clamp(2.5rem, 5.1vw, 5rem);
   font-stretch: 112%;
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -108,9 +126,9 @@ a {
 }
 
 .lead {
-  max-width: 34ch;
+  max-width: 40ch;
   text-wrap: balance;
-  margin: 0 0 2.5rem;
+  margin: 0 0 1rem;
   font-size: 1.375rem;
   line-height: 1.35;
 }
@@ -228,7 +246,7 @@ a {
   cursor: pointer;
 }
 
-section {
+section:not(.split) {
   padding: clamp(3rem, 7vw, 6rem) var(--side);
 }
 
@@ -247,21 +265,39 @@ section p {
   max-width: 62ch;
 }
 
-.breaks {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 2.5rem clamp(2rem, 6vw, 6rem);
-  align-items: center;
+.contract,
+.report {
+  margin: 0;
+  overflow-x: auto;
+  font: 0.9375rem/1.6 ui-monospace, 'Cascadia Code', Menlo, monospace;
+}
+
+/* Room for the longest change, so that the answer below does not move. */
+.contract {
+  min-height: calc(8 * 1.6em);
+}
+
+.contract :is(ins, del) {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.verdict {
+  min-height: 9rem;
+  padding: 1rem;
+  background: var(--white);
+}
+
+.verdict-breaks {
   background: var(--pink);
 }
 
-.terminal {
-  margin: 0;
-  padding: 1.5rem;
-  overflow-x: auto;
-  background: var(--ink);
-  color: var(--white);
-  font: 0.9375rem/1.6 ui-monospace, 'Cascadia Code', Menlo, monospace;
+.verdict .party {
+  margin-bottom: 0.5rem;
+}
+
+.report {
+  white-space: pre-wrap;
 }
 
 .steps {
@@ -369,8 +405,7 @@ section p {
 }
 
 @media (width < 56rem) {
-  .hero,
-  .breaks,
+  .split,
   .steps,
   .pairs,
   .fit {

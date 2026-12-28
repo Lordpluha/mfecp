@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MFECP: any framework, one contract</title>
-    <meta name="description" content="An open contract for components that other teams deploy: typed props and events, a check for breaking changes, and failures that stay inside the component." />
-    <meta property="og:title" content="MFECP: any framework, one contract" />
-    <meta property="og:description" content="Change a component that another team deploys, without breaking the pages that use it." />
+    <title>MFECP: deploy components without breaking the pages that use them</title>
+    <meta name="description" content="An open contract for independently deployed frontend components. A check compares each new build with what is live, across React, Vue, Svelte and Angular." />
+    <meta property="og:title" content="MFECP: deploy components without breaking the pages that use them" />
+    <meta property="og:description" content="An open contract for independently deployed frontend components, and a check that stops breaking changes before the deployment." />
     <meta property="og:url" content="https://lordpluha.github.io/mfecp/" />
     <link rel="icon" href="/favicon.svg" />
     <script type="module" src="/src/main.ts"></script>
@@ -14,7 +14,7 @@
   <body>
     <a class="skip" href="#start">Skip to getting started</a>
 
-    <header class="hero">
+    <header class="split hero">
       <div class="host">
         <nav class="nav" aria-label="Project">
           <strong class="wordmark">MFECP</strong>
@@ -22,61 +22,66 @@
           <a href="https://github.com/Lordpluha/mfecp/blob/develop/spec/draft-0.md">Protocol</a>
           <a href="https://github.com/Lordpluha/mfecp">GitHub</a>
         </nav>
-        <h1 class="title">Any framework. One contract.</h1>
-        <p class="lead">Change a component that another team deploys, without breaking the pages that use it.</p>
-
-        <form class="form" id="host-form">
-          <h2 class="party">This page is the host</h2>
-          <p class="hint">It uses no framework. It sends the card its props and listens for events.</p>
-          <label class="field">
-            <span>product</span>
-            <input class="input" name="product" value="Turntable" autocomplete="off" maxlength="40" />
-          </label>
-          <label class="field">
-            <span>note</span>
-            <input class="input" name="note" value="Sale" autocomplete="off" maxlength="40" />
-          </label>
-          <div class="field">
-            <span>onRate</span>
-            <output class="received" id="received">Rate the card to send an event</output>
-          </div>
-        </form>
+        <h1 class="title">Deploy a component without breaking the pages that use it</h1>
+        <p class="lead">MFECP is a contract between a page and the components that other teams deploy into it.</p>
+        <p class="lead">A check in your pipeline compares each new build with what is live, across React, Vue, Svelte and Angular.</p>
+        <p class="actions">
+          <a class="button" href="https://github.com/Lordpluha/mfecp/blob/develop/docs/getting-started.md">Build a first remote and host</a>
+          <a href="https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/contracts.md">Which changes are compatible</a>
+        </p>
       </div>
 
       <div class="remote">
         <fieldset class="picker">
-          <legend class="party">The card is a remote. Who built it?</legend>
-          <div class="choices" id="choices"></div>
+          <legend class="party">Your team changes the review card. Can it go live?</legend>
+          <div class="choices" id="changes"></div>
         </fieldset>
-        <div class="stage">
-          <div id="card"></div>
-          <div class="failure" id="failure" role="alert" hidden>
-            <p><code id="failure-code"></code></p>
-            <p>The card is gone. The page around it still works.</p>
-            <button class="button" type="button" id="retry">Load it again</button>
-          </div>
+        <pre class="contract" id="contract" tabindex="0" aria-label="Contract of the card after the change"></pre>
+        <div class="verdict" id="verdict" role="status">
+          <p class="party" id="verdict-title"></p>
+          <pre class="report" id="report"></pre>
         </div>
-        <button class="link" type="button" id="crash">Make the card crash</button>
+        <p class="hint">Answers of the real <code>npx mfecp check</code>.</p>
       </div>
     </header>
 
     <main>
-      <section class="breaks">
-        <div>
-          <h2 class="heading">A breaking change stops before the deployment</h2>
-          <p>
-            Every remote publishes the types of its contract next to its code. The command line tool compares a new build
-            with what is live, on either side, and fails the pipeline when a page would break.
-          </p>
-          <p><a href="https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/contracts.md">Which changes are compatible</a></p>
+      <section class="split live" aria-labelledby="live-title">
+        <div class="host">
+          <h2 class="heading" id="live-title">Any framework. One contract.</h2>
+          <form class="form" id="host-form">
+            <h3 class="party">This page is the host</h3>
+            <p class="hint">It uses no framework. It sends the card its props and listens for events.</p>
+            <label class="field">
+              <span>product</span>
+              <input class="input" name="product" value="Turntable" autocomplete="off" maxlength="40" />
+            </label>
+            <label class="field">
+              <span>note</span>
+              <input class="input" name="note" value="Sale" autocomplete="off" maxlength="40" />
+            </label>
+            <div class="field">
+              <span>onRate</span>
+              <output class="received" id="received">Rate the card to send an event</output>
+            </div>
+          </form>
         </div>
-        <pre class="terminal" tabindex="0" aria-label="Output of mfecp check"><code>$ npx mfecp check \
-    https://reviews.example.com/mfecp/manifest.json \
-    dist/mfecp/manifest.json
 
-ReviewCard: props.title is now required
-ReviewCard: props.product was removed
-2 incompatible change(s)</code></pre>
+        <div class="remote">
+          <fieldset class="picker">
+            <legend class="party">The card is a remote. Who built it?</legend>
+            <div class="choices" id="choices"></div>
+          </fieldset>
+          <div class="stage">
+            <div id="card"></div>
+            <div class="failure" id="failure" role="alert" hidden>
+              <p><code id="failure-code"></code></p>
+              <p>The card is gone. The page around it still works.</p>
+              <button class="button" type="button" id="retry">Load it again</button>
+            </div>
+          </div>
+          <button class="link" type="button" id="crash">Make the card crash</button>
+        </div>
       </section>
 
       <section class="steps">
