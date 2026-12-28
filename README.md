@@ -118,6 +118,7 @@ pnpm, Yarn and Bun work too, see [Installation](docs/guides/installation.md). Co
 | [`@lordpluha/mfecp-vite`](packages/vite) | Vite plugin that builds and serves the components of a remote |
 | [`@lordpluha/mfecp-webpack`](packages/webpack) | The same for webpack and Rspack, without a development server |
 | [`@lordpluha/mfecp-cli`](packages/cli) | Pulls the contracts of a remote and finds incompatible changes |
+| [`mfecp`](packages/mfecp) | Runs the CLI, for `npx mfecp` without an installation |
 | [`@lordpluha/mfecp-core`](packages/core) | Contract types, loader, mount session, render endpoint. No framework |
 
 ## Limits to know first
