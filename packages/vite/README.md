@@ -10,7 +10,7 @@ npm install @lordpluha/mfecp-vue # or mfecp-react, mfecp-svelte, mfecp-angular
 npm install -D @lordpluha/mfecp-vite
 ```
 
-The packages are on GitHub Packages, which needs a one-time setup and a token: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+Other package managers, CI and error messages: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
 
 ## Configure
 

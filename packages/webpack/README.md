@@ -10,7 +10,7 @@ npm install @lordpluha/mfecp-react # or mfecp-vue
 npm install -D @lordpluha/mfecp-webpack
 ```
 
-The packages are on GitHub Packages, which needs a one-time setup and a token: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+Other package managers, CI and error messages: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
 
 ## Configure
 

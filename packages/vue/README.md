@@ -10,7 +10,7 @@ npm install @lordpluha/mfecp-vue
 npm install -D @lordpluha/mfecp-vite # only in remotes
 ```
 
-The packages are on GitHub Packages, which needs a one-time setup and a token: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
+Other package managers, CI and error messages: [Installation](https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/installation.md).
 
 ## Expose a component
 
