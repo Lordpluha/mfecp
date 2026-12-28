@@ -1,5 +1,11 @@
 # @lordpluha/mfecp-core
 
+## 0.5.0
+
+### Minor Changes
+
+- 1a3b683: The packages are on npmjs.com too. Installing from there needs no token. If your project maps `@lordpluha` to GitHub Packages in `.npmrc`, delete that line.
+
 ## 0.4.1
 
 ### Patch Changes
