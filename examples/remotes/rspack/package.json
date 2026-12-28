@@ -1,0 +1,28 @@
+{
+  "name": "@poc/remote-rspack",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "public": "rm -rf dist dist-server && mkdir dist && cp -r public/. dist",
+    "dev": "pnpm public && rspack build --mode development && pnpm run \"/^dev:/\"",
+    "dev:build": "rspack build --mode development --watch",
+    "dev:serve": "node ../../serve/index.ts 4281",
+    "build": "pnpm public && rspack build --mode production",
+    "start": "node ../../serve/index.ts 4281",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@lordpluha/mfecp-vue": "workspace:*",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@lordpluha/mfecp-webpack": "workspace:*",
+    "@poc/contract": "workspace:*",
+    "@rspack/cli": "^2.3.7",
+    "@rspack/core": "^2.3.7",
+    "css-loader": "^7.1.5",
+    "rspack-vue-loader": "^17.7.3",
+    "typescript": "~6.0.3",
+    "vue-tsc": "^3.4.5"
+  }
+}

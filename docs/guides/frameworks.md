@@ -165,5 +165,32 @@ Tested with TanStack Start ([`remotes/tanstack`](../../examples/remotes/tanstack
 ([`remotes/next`](../../examples/remotes/next)). The same recipe for the other three as *remotes* has not been
 tested. As hosts, all of them are.
 
-Next.js does not use Vite, which has three effects: no HMR in the host, no render endpoint for host servers, and
-`virtual:mfecp-assets` needs an alias in `next.config.ts` if the app's own pages use the component too.
+### Next.js
+
+Next.js does not use Vite, so its remote is built before the app, once for browsers and once for the server:
+
+```sh
+vite build --config vite.mfecp.config.ts
+vite build --config vite.mfecp.config.ts --ssr virtual:mfecp-server --outDir .mfecp
+next build
+```
+
+With `server` and `origin` in the [options](ssr.md#remote), a route handler answers the hosts:
+
+```ts
+// app/api/mfecp/[name]/route.ts
+import { handler } from '../../../../.mfecp/server.js'
+
+export const POST = (request: Request) => handler(request)
+```
+
+For type checks before the first build, declare the module as in
+[`mfecp-server.d.ts`](../../examples/remotes/next/mfecp-server.d.ts). `server.js` contains its own React, because the one that Next.js gives to route handlers cannot render to HTML.
+
+- In development, run both builds with `--watch` and reload the host's page after a change. There is no HMR. The
+  second one also needs `--bypass-lock`, see the scripts of [`remotes/next`](../../examples/remotes/next/package.json).
+- `virtual:mfecp-assets` needs an alias in `next.config.ts` if the app's own pages use the component too.
+
+## Remotes with webpack or Rspack
+
+See [webpack and Rspack](webpack.md).

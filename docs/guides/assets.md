@@ -25,6 +25,7 @@ import { publicUrl } from 'virtual:mfecp-assets'
 
 It returns the URL on the remote's origin, in development, in production, on the server, and when the remote
 runs as an app of its own. The Vite plugins of `@lordpluha/mfecp-vite` provide it.
+With webpack and Rspack, import it from `@lordpluha/mfecp-webpack/assets` instead.
 
 For its types, add this to the tsconfig: `"types": ["vite/client", "@lordpluha/mfecp-vite/client"]`.
 

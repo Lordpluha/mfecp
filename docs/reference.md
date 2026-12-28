@@ -83,6 +83,12 @@ With the Vite plugin, use the ready-made `handler` from `virtual:mfecp-server`.
 The plugin sets `server.origin`, `server.cors` and `optimizeDeps.entries` in development, and
 `experimental.renderBuiltUrl`, `output.codeSplitting` and the constant `__MFECP_HYDRATE__` in builds. Your own values are kept.
 
+## `@lordpluha/mfecp-webpack`
+
+`new MfecpPlugin(options)` for webpack 5 and Rspack 2, in a configuration of its own. The options are those of the
+Vite plugin without `hosts`; `base` applies always. With `target: 'node'` it builds `server.js`, which exports `handler`.
+`@lordpluha/mfecp-webpack/assets` exports `publicUrl(path)`. See [webpack and Rspack](guides/webpack.md).
+
 ## `@lordpluha/mfecp-cli`
 
 | Command | Use |

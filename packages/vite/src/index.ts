@@ -279,14 +279,30 @@ export function mfecp(userOptions: MfecpOptions): Plugin[] {
 /**
  * Builds only the exposed components, as browser ES modules plus a manifest.
  * For frameworks that own the client build, such as TanStack Start: use it in a Vite config of its
- * own and ship the output as static files, with `mfecpDev` in the main config.
+ * own and ship the output as static files under `/mfecp/`, with `mfecpDev` in the main config.
+ *
+ * `vite build --ssr virtual:mfecp-server` with the same config builds the render endpoint as one file,
+ * `server.js`, for a framework that has its own bundler, such as Next.js. The class names in its HTML
+ * match the stylesheets only because Vite has built both.
  */
 export function mfecpBuild(userOptions: MfecpOptions): Plugin[] {
   const options = resolveOptions(userOptions)
   let root = process.cwd()
+  const serverBuild: Plugin = {
+    name: 'mfecp:server-build',
+    apply: (_config, { command, isSsrBuild }) => command === 'build' && Boolean(isSsrBuild),
+    config: () => ({
+      // Where the files of the browser build are served.
+      base: joinUrl('/', options.base ?? '/', DEV_BASE),
+      publicDir: false,
+      // With a framework copy of its own. Next.js, for one, gives route handlers a React that cannot render.
+      ssr: { noExternal: true },
+      build: { rolldownOptions: { output: { entryFileNames: 'server.js' } } },
+    }),
+  }
   const build: Plugin = {
     name: 'mfecp:build',
-    apply: 'build',
+    apply: (_config, { command, isSsrBuild }) => command === 'build' && !isSsrBuild,
     config: (config) => ({
       // Relative URLs keep the output independent of where it is deployed.
       base: './',
@@ -307,7 +323,8 @@ export function mfecpBuild(userOptions: MfecpOptions): Plugin[] {
       emitManifest(this, bundle, options, root, MANIFEST)
     },
   }
-  return [mfecpShared(options, options.base ?? '/'), build]
+  // The shared plugin reads `base`, so the server build has to set it first.
+  return [serverBuild, mfecpShared(options, options.base ?? '/'), build]
 }
 
 /**
