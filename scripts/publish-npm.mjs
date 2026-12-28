@@ -19,7 +19,7 @@ packages.sort((a, b) => rank(a) - rank(b))
 
 try {
   for (const { directory, name, version } of packages) {
-    const response = await fetch(REGISTRY + name.replace('/', '%2f'))
+    const response = await fetch(REGISTRY + encodeURIComponent(name))
     if (!response.ok && response.status !== 404) throw new Error(`${name}: npmjs.com answered ${response.status}`)
     const published = response.ok ? (await response.json()).versions : undefined
     if (published?.[version]) {
