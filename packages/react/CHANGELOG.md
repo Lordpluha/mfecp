@@ -1,5 +1,18 @@
 # @lordpluha/mfecp-react
 
+## 0.6.0
+
+### Minor Changes
+
+- dad519a: `observeRemotes(listener)` reports how long each remote component took to mount and with which error it failed, for logs and metrics. All `/host` entries export it.
+- a87367f: `preloadRemoteComponent(reference)` loads a remote component before its first mount, for example when the pointer reaches a button. All `/host` entries export it.
+
+### Patch Changes
+
+- Updated dependencies [dad519a]
+- Updated dependencies [a87367f]
+  - @lordpluha/mfecp-core@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes
