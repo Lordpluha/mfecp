@@ -181,6 +181,8 @@ with hydration triggers and component libraries have not been tested with hydrat
 - **Clicks before hydration are lost.** They are not replayed.
 - **In development, the first render can time out** on a slow machine, because Vite compiles on demand. The page then
   uses the fallback, and a reload helps. Raise `timeoutMs` in development if it happens often.
+- **In development, the first load after adding a dependency to a remote can fail once.** Vite bundles its dependencies
+  again while the page is loading, and two copies of the framework meet. Reload the page.
 - **In development, styles arrive late.** Vite delivers CSS through JavaScript, so the first paint is unstyled.
   In production the stylesheets are part of the HTML.
 - **The remote's output must match between server and browser**, as in any SSR app: no dates or random values
