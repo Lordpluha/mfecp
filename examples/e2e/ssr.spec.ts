@@ -60,7 +60,7 @@ for (const [host, port] of Object.entries(HOSTS))
       // Angular replaces the HTML, both as a remote and in a host that sets `innerHTML` again.
       // In development, React's Strict Mode mounts everything twice.
       const strict = dev && (host === 'next' || host === 'tanstack')
-      if (remote !== 'angular' && host !== 'angular-ssr' && !strict)
+      if (host !== 'angular-ssr' && !strict)
         expect(
           await page.getByTestId('card').evaluate((card) => (card as unknown as { fromServer?: boolean }).fromServer),
         ).toBe(true)

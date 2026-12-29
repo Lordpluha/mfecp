@@ -6,16 +6,20 @@ import {
 } from '@lordpluha/mfecp-core'
 import {
   APP_ID,
+  type ApplicationRef,
   createComponent,
   type EnvironmentProviders,
   ErrorHandler,
+  makeStateKey,
   type OutputRef,
   type Provider,
   provideZonelessChangeDetection,
   reflectComponentType,
+  TransferState,
   type Type,
 } from '@angular/core'
-import { createApplication } from '@angular/platform-browser'
+import { createApplication, provideClientHydration, withNoHttpTransferCache, withNoIncrementalHydration } from '@angular/platform-browser'
+import { STATE } from './hydration.js'
 
 export interface ExposeOptions<C extends Contract> {
   name: string
@@ -23,6 +27,25 @@ export interface ExposeOptions<C extends Contract> {
   events: EventNames<C>
   /** Providers for the component, such as `provideHttpClient()`. Created anew for every mount. */
   providers?: Array<Provider | EnvironmentProviders>
+}
+
+/** Lets Angular take over `element` instead of looking for the state of a whole page. */
+function hydrationOf(element: HTMLElement) {
+  const state = new TransferState()
+  for (const [key, value] of Object.entries(JSON.parse(element.getAttribute(STATE)!))) state.set(makeStateKey(key), value)
+  element.removeAttribute(STATE)
+  return [provideClientHydration(withNoHttpTransferCache(), withNoIncrementalHydration()), { provide: TransferState, useValue: state }]
+}
+
+/** Angular refuses to hydrate a page without this comment, by which it notices HTML that was minified on the way. */
+async function withMarker<T>(run: () => Promise<T>): Promise<T> {
+  const marker = document.createComment('nghm')
+  document.body.append(marker)
+  try {
+    return await run()
+  } finally {
+    marker.remove()
+  }
 }
 
 /**
@@ -36,11 +59,14 @@ export function exposeAngular<C extends Contract>(
   const eventNames = Object.keys(events) as Array<keyof C['events'] & string>
   return {
     protocol: PROTOCOL_VERSION,
-    meta: { name, events: eventNames },
-    async mount(target, { props, emit, onError, signal }) {
+    meta: { name, events: eventNames, hydrates: true },
+    async mount(target, context) {
+      const { props, hydrateId, emit, onError, signal } = context
+      const rendered = hydrateId ? target.querySelector<HTMLElement>(`:scope > [${STATE}]`) : null
       let checkAfterError: (error: unknown) => void = onError
-      const app = await createApplication({
+      const create = () => createApplication({
         providers: [
+          ...(rendered ? hydrationOf(rendered) : []),
           provideZonelessChangeDetection(),
           // Keeps the scoped styles of this app apart from those of an Angular host.
           { provide: APP_ID, useValue: `mfecp-${name}` },
@@ -48,8 +74,11 @@ export function exposeAngular<C extends Contract>(
           ...providers,
         ],
       })
+      let app: ApplicationRef | undefined
       try {
-        const element = document.createElement(reflectComponentType(component)?.selector.match(/^[\w-]+$/)?.[0] ?? 'div')
+        app = await (rendered ? withMarker(create) : create())
+        const running = app
+        const element = rendered ?? document.createElement(reflectComponentType(component)?.selector.match(/^[\w-]+$/)?.[0] ?? 'div')
         const ref = createComponent(component, { environmentInjector: app.injector, hostElement: element })
         const inputs = new Set(reflectComponentType(component)?.inputs.map((input) => input.templateName))
 
@@ -78,15 +107,20 @@ export function exposeAngular<C extends Contract>(
           console.error(error)
         }
 
-        target.append(element)
+        if (!rendered) target.append(element)
         app.attachView(ref.hostView)
         // Makes a failing first render reject `mount`.
         ref.changeDetectorRef.detectChanges()
         signal.throwIfAborted()
-        return { update: setInputs, unmount: () => app.destroy() }
+        return { update: setInputs, unmount: () => running.destroy() }
       } catch (error) {
-        app.destroy()
-        throw error
+        app?.destroy()
+        if (!rendered || signal.aborted) throw error
+        // The HTML has been changed on its way, or Angular cannot read it. Start from nothing.
+        console.warn(error)
+        target.replaceChildren()
+        const { hydrateId: _, ...fresh } = context
+        return this.mount(target, fresh)
       }
     },
   }
