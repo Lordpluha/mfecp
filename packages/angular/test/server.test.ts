@@ -62,6 +62,6 @@ describe('Angular server', () => {
     const html = await exposeAngular<CardContract>(Stateful, CARD).render({ text: '' }, { id: 'a' })
     expect(html).toMatch(/^<style[^>]*>[^<]*<\/style><style[^>]*>[^<]*<\/style><test-stateful/)
     expect(html).toContain('&quot;reviews&quot;:')
-    expect(html).not.toMatch(/<\/p><script|<script[^>]*>/)
+    expect(html.toLowerCase()).not.toContain('<script')
   })
 })
