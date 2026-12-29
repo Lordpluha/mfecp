@@ -57,10 +57,11 @@ for (const [host, port] of Object.entries(HOSTS))
       await button(page, 'Next product').click()
       await expect(page.getByTestId('product')).toHaveText('Rate Amplifier')
       await expect(button(page, '4 stars')).toHaveAttribute('aria-pressed', 'true')
-      // Angular replaces the HTML, both as a remote and in a host that sets `innerHTML` again.
+      // An Angular host sets `innerHTML` again. Angular remotes before 0.7 replaced their HTML.
+      const replaces = remote === 'angular' && process.env.PREVIOUS_SIDE === 'remote'
       // In development, React's Strict Mode mounts everything twice.
       const strict = dev && (host === 'next' || host === 'tanstack')
-      if (host !== 'angular-ssr' && !strict)
+      if (!replaces && host !== 'angular-ssr' && !strict)
         expect(
           await page.getByTestId('card').evaluate((card) => (card as unknown as { fromServer?: boolean }).fromServer),
         ).toBe(true)

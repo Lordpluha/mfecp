@@ -2,13 +2,15 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { expect, type Page, test } from '@playwright/test'
-import { RENDERING_REMOTES } from './servers.ts'
+import { dev, RENDERING_REMOTES } from './servers.ts'
 
 // Several hydrated Angular components on one page, in a host without a framework.
+test.skip(process.env.PREVIOUS_SIDE === 'remote', 'releases before 0.7 do not hydrate')
+
 const remote = `http://localhost:${RENDERING_REMOTES.angular}`
 const manifest = `${remote}/mfecp/manifest.json`
 
-type Card = { id: string; props: { product: string; note?: string }; server: boolean }
+type Card = { id: string; name?: 'ReviewCard' | 'Questions'; props: object; server: boolean }
 
 async function open(page: Page, cards: Card[]) {
   const problems: string[] = []
@@ -16,26 +18,27 @@ async function open(page: Page, cards: Card[]) {
   page.on('console', (message) => void (/error|warning/.test(message.type()) && problems.push(message.text())))
   const { components } = await (await page.request.get(manifest)).json()
   const hosts = await Promise.all(
-    cards.map(async ({ id, props, server }) => {
+    cards.map(async ({ id, name = 'ReviewCard', props, server }) => {
       if (!server) return `<section id="${id}"></section>`
-      const response = await page.request.post(new URL(components.ReviewCard.render, manifest).href, {
+      const response = await page.request.post(new URL(components[name].render, manifest).href, {
         data: { protocol: '0.1', id, props },
       })
       expect(response.status()).toBe(200)
       return `<section id="${id}"><div data-mfecp-root="${id}">${(await response.json()).html}</div></section>`
     }),
   )
-  const entry = new URL(components.ReviewCard.entry, manifest).href
   const script = `
     import { createSession, createTarget, loadRemoteComponent } from '/core/index.js'
     const cards = ${JSON.stringify(cards)}
+    const { components } = ${JSON.stringify({ components })}
+    const manifest = ${JSON.stringify(manifest)}
     window.events = []
     window.sessions = {}
-    window.start = () => Promise.all(cards.map(({ id, props, server }) => new Promise((onReady, onError) => {
-      const ssr = server ? { id, entry: ${JSON.stringify(entry)}, markup: '', props } : undefined
+    window.start = () => Promise.all(cards.map(({ id, name = 'ReviewCard', props, server }) => new Promise((onReady, onError) => {
+      const ssr = server ? { id, entry: new URL(components[name].entry, manifest).href, markup: '', props } : undefined
       window.sessions[id] = createSession({
         target: createTarget(document.getElementById(id), ssr), props, ssr, onReady, onError,
-        load: () => loadRemoteComponent({ manifest: ${JSON.stringify(manifest)}, name: 'ReviewCard' }),
+        load: () => loadRemoteComponent({ manifest, name }),
         onEvent: (event, payload) => window.events.push([id, event, payload]),
       })
     })))`
@@ -88,6 +91,29 @@ test('two Angular components keep every element and work apart', async ({ page }
   await expect(page.locator('#b').getByTestId('card')).toHaveCSS('display', 'grid')
   await page.locator('#b').getByRole('button', { name: '2 stars' }).click()
   expect(await page.evaluate('window.events.length')).toBe(2)
+  expect(problems).toEqual([])
+})
+
+test('data of the server is used once, and typed text stays', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', (request) => void (request.url().endsWith('/questions.json') && requests.push(request.url())))
+  const problems = await open(page, [{ id: 'q', name: 'Questions', props: { heading: 'Questions' }, server: true }])
+  await expect(page.getByRole('listitem').first()).toHaveText('Does it play 78 rpm?')
+  const field = page.getByRole('textbox', { name: 'Your question' })
+  await field.fill('Is it heavy?')
+  await start(page)
+  await expect(field).toHaveValue('Is it heavy?')
+  await expect(field).toBeFocused()
+  await page.getByRole('button', { name: 'Ask' }).click()
+  expect(await page.evaluate('window.events')).toEqual([['q', 'ask', { text: 'Is it heavy?' }]])
+  await expect(page.getByRole('listitem')).toHaveCount(2)
+  // Vite's server forbids caching, and Angular then does not keep the response either.
+  if (!dev) expect(requests).toEqual([])
+  requests.length = 0
+  // From now on the component asks its API again.
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await expect.poll(() => requests.length).toBe(1)
+  await expect(page.getByRole('listitem')).toHaveCount(2)
   expect(problems).toEqual([])
 })
 

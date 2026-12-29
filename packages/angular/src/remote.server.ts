@@ -9,9 +9,9 @@ import {
   TransferState,
   type Type,
 } from '@angular/core'
-import { createApplication, provideClientHydration, withNoHttpTransferCache, withNoIncrementalHydration } from '@angular/platform-browser'
+import { createApplication } from '@angular/platform-browser'
 import { BEFORE_APP_SERIALIZED, provideServerRendering, renderApplication } from '@angular/platform-server'
-import { STATE } from './hydration.js'
+import { provideHydration, STATE } from './hydration.js'
 import type { ExposeOptions } from './remote.js'
 
 /**
@@ -33,7 +33,7 @@ export function exposeAngular<C extends Contract>(
             {
               providers: [
                 provideServerRendering(),
-                provideClientHydration(withNoHttpTransferCache(), withNoIncrementalHydration()),
+                provideHydration(),
                 provideZonelessChangeDetection(),
                 { provide: APP_ID, useValue: `mfecp-${name}` },
                 { provide: ErrorHandler, useValue: { handleError: (error: unknown) => (failure ??= { error }) } },
