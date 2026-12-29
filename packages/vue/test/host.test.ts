@@ -3,7 +3,7 @@ import { type HostInput, testHost } from '@poc/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Component, createApp, createSSRApp, h, nextTick, shallowRef } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { createRemoteComponent } from '../src/host.js'
+import { createRemoteComponent, observeRemotes, preloadRemoteComponent } from '../src/host.js'
 
 const slots = {
   fallback: () => [h('i', 'loading')],
@@ -26,7 +26,7 @@ testHost({
       unmount: () => app.unmount(),
     }
   },
-})
+}, { observeRemotes, preloadRemoteComponent })
 
 describe('Vue host', () => {
   afterEach(() => vi.unstubAllGlobals())

@@ -34,6 +34,35 @@ Besides the contract's props and handlers, the component accepts:
 | Failure, with `error` and `retry` | `errorFallback` | slot `errorFallback` | snippet `errorFallback` | `<ng-template #errorFallback>` |
 | Server-rendered HTML | `ssr` | `ssr` | `ssr` | `[ssr]` |
 
+### `preloadRemoteComponent(reference, options?)`
+
+Loads the manifest, the module and the stylesheets before the first mount, for example when the pointer reaches the
+button that shows the component. Pass what you pass to `createRemoteComponent`. A failure stays silent: the mount tries
+again and shows it. On a server it does nothing.
+
+### `observeRemotes(listener)`
+
+Tells `listener` about every mount on the page: when the component is there, and when it fails. One call covers all remotes:
+
+```ts
+import { observeRemotes } from '@lordpluha/mfecp-react/host'
+
+observeRemotes(({ reference, durationMs, mounted, error }) => {
+  if (error) logError(error, { remote: reference.manifest, component: reference.name, code: error.code, mounted })
+  else sendMetric('remote_mount_ms', durationMs, { component: reference.name })
+})
+```
+
+| Field | Meaning |
+| --- | --- |
+| `reference` | What was passed to `createRemoteComponent` |
+| `durationMs` | Time since the mount started, loading included |
+| `mounted` | Whether the component was on the page. `true` with an `error` means that it failed later |
+| `error` | `MfecpError` with a `code`. Missing after a successful mount |
+
+It returns a function that stops the observation. Mounts that the host removes before they finish are not reported.
+Failures of server rendering go to `onError` of `renderRemoteComponent`.
+
 ## Host servers: `@lordpluha/mfecp-<framework>/server`
 
 ### `renderRemoteComponent<C>(reference, props, options?)`

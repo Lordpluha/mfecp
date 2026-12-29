@@ -135,6 +135,10 @@ for (const [name, bundler] of Object.entries({ webpack, rspack })) {
   if (!html?.includes('<u>It works</u>')) throw new Error(name + ': unexpected HTML ' + html)
 }
 await import('@lordpluha/mfecp-react/server')
+process.argv = ['node', 'mfecp', 'check', manifest, 'missing.json']
+await import('mfecp/cli.js')
+if (process.exitCode !== 2) throw new Error('mfecp did not run the CLI')
+process.exitCode = 0
 `,
 }
 
@@ -149,6 +153,8 @@ async function check(name, registry, packages) {
     type: 'module',
     dependencies: {
       ...Object.fromEntries(['cli', 'react', 'vue', 'svelte', 'vite', 'webpack'].map((item) => [`@lordpluha/mfecp-${item}`, version(item)])),
+      // Without a scope, so the local registry does not get asked for it.
+      mfecp: `${registry}-/${packages.mfecp.file}`,
       '@sveltejs/vite-plugin-svelte': '^7.4.0',
       '@rspack/core': '^2.3.7',
       react: '^19.3.1',

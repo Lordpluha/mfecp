@@ -16,7 +16,7 @@ import {
 } from '@lordpluha/mfecp-core'
 import { camelize, defineComponent, Fragment, h, onBeforeUnmount, onMounted, onUpdated, shallowRef, type VNode } from 'vue'
 
-export type { EventHandlers, ServerRendered } from '@lordpluha/mfecp-core'
+export { type EventHandlers, type MountReport, observeRemotes, preloadRemoteComponent, type ServerRendered } from '@lordpluha/mfecp-core'
 
 export interface RemoteSlots {
   /** Shown until the remote has rendered, unless `ssr` is given. */
@@ -73,6 +73,7 @@ export function createRemoteComponent<C extends Contract>(
         target = createTarget(host.value, ssr)
         session = createSession<C>({
           target,
+          reference,
           props: latest.props as C['props'],
           ssr,
           load: () => loadRemoteComponent<C>(reference, options),

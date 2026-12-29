@@ -1,0 +1,425 @@
+/*
+ * A multi-part form: the white copy is the host's, the yellow one the remote's, the pink one says what breaks.
+ * Remotes share this document, so rules for form controls and text go through classes, never through bare elements
+ * that a card could contain.
+ */
+:root {
+  --white: #fff;
+  --yellow: #ffdf4d;
+  --pink: #ffb3c7;
+  --blue: #1c2fa0;
+  --ink: #111c5c;
+  --hole: 5px;
+  --gap: 18px;
+  --side: clamp(1.25rem, 5vw, 5rem);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 'Archivo Variable', sans-serif;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+
+.skip:focus {
+  z-index: 1;
+  left: 1rem;
+  top: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--white);
+}
+
+/* The two copies, with the perforation between them. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  padding: 0;
+}
+
+.hero {
+  min-height: min(100svh, 56rem);
+}
+
+/* The next pair of copies on the pad. */
+.live {
+  border-top: 1px solid var(--blue);
+}
+
+.live .host {
+  justify-content: center;
+  padding-top: 3rem;
+}
+
+.live .heading {
+  color: var(--blue);
+}
+
+.host {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem var(--side) 3rem;
+}
+
+.remote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 3rem var(--side);
+  background: var(--yellow);
+}
+
+.remote::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(var(--hole) * -1);
+  width: calc(var(--hole) * 2);
+  background: radial-gradient(circle, var(--blue) var(--hole), transparent calc(var(--hole) + 0.5px)) center / 100% var(--gap);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+}
+
+.wordmark {
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-stretch: 125%;
+  font-weight: 800;
+}
+
+.title {
+  margin: auto 0 1rem;
+  padding-top: 3rem;
+  color: var(--blue);
+  font-size: clamp(2.5rem, 5.1vw, 5rem);
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 40ch;
+  text-wrap: balance;
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+.party {
+  margin: 0;
+  padding: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0 0 0.75rem;
+}
+
+.form {
+  max-width: 36rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: baseline;
+  border-top: 1px solid var(--blue);
+}
+
+.field:last-child {
+  border-bottom: 1px solid var(--blue);
+}
+
+.input,
+.received {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--blue);
+  font: 600 1.0625rem/1.4 'Archivo Variable', sans-serif;
+}
+
+.input {
+  background: rgb(28 47 160 / 8%);
+}
+
+.input:focus-visible {
+  outline-offset: -3px;
+}
+
+.picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.choice {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding-block: 0.2rem;
+  cursor: pointer;
+}
+
+.choice > input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+/* Tall enough for every state of the card, so that nothing jumps. */
+.stage {
+  min-height: 19rem;
+}
+
+.failure {
+  max-width: 20rem;
+  padding: 1rem;
+  background: var(--pink);
+}
+
+.failure p {
+  margin: 0 0 0.75rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  background: var(--blue);
+  color: var(--white);
+  font: 600 1rem/1.3 'Archivo Variable', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link {
+  align-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+section:not(.split) {
+  padding: clamp(3rem, 7vw, 6rem) var(--side);
+}
+
+.heading {
+  max-width: 20ch;
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-stretch: 108%;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+section p {
+  max-width: 62ch;
+}
+
+.contract,
+.report {
+  margin: 0;
+  overflow-x: auto;
+  font: 0.9375rem/1.6 ui-monospace, 'Cascadia Code', Menlo, monospace;
+}
+
+/* Room for the longest change, so that the answer below does not move. */
+.contract {
+  min-height: calc(8 * 1.6em);
+}
+
+.contract :is(ins, del) {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.verdict {
+  min-height: 9rem;
+  padding: 1rem;
+  background: var(--white);
+}
+
+.verdict-breaks {
+  background: var(--pink);
+}
+
+.verdict .party {
+  margin-bottom: 0.5rem;
+}
+
+.report {
+  white-space: pre-wrap;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1rem clamp(2rem, 6vw, 6rem);
+}
+
+.sequence {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.sequence li {
+  max-width: 58ch;
+  padding: 0 0 1.25rem 0.5rem;
+}
+
+.sequence li::marker {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.sequence strong {
+  display: block;
+}
+
+.pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  background: var(--blue);
+  color: var(--white);
+}
+
+.pairs :focus-visible {
+  outline-color: var(--yellow);
+}
+
+.selects {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-top: 1.5rem;
+}
+
+.selects > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.select {
+  min-width: 15rem;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: 600 1rem/1.3 'Archivo Variable', sans-serif;
+}
+
+.frame {
+  grid-row: span 2;
+  width: 100%;
+  height: 32rem;
+  border: 0;
+  background: var(--white);
+}
+
+.pairs-note {
+  margin: 0;
+  align-self: end;
+}
+
+.fit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+}
+
+.fit ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.fit li {
+  max-width: 48ch;
+  margin-bottom: 0.6rem;
+}
+
+.start {
+  background: var(--yellow);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  margin: 2rem 0 0;
+}
+
+.footer {
+  padding: 1.5rem var(--side);
+}
+
+@media (width < 56rem) {
+  .split,
+  .steps,
+  .pairs,
+  .fit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .remote::before {
+    inset: calc(var(--hole) * -1) 0 auto;
+    width: auto;
+    height: calc(var(--hole) * 2);
+    background-size: var(--gap) 100%;
+  }
+
+  .frame {
+    grid-row: auto;
+  }
+}

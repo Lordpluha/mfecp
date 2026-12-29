@@ -60,8 +60,11 @@ function createRemote({ hydrates = false }: { hydrates?: boolean } = {}) {
   return { reference: { manifest: url, name: 'Card' }, entry: `https://remote.test/${count}/card.js`, contexts, targets, update, unmount, state, importModule }
 }
 
+/** What every host entry exports from the core. */
+type Exports = Pick<typeof import('@lordpluha/mfecp-core'), 'observeRemotes' | 'preloadRemoteComponent'>
+
 /** What every host adapter has to do. The rules of the session itself have tests in the core. */
-export function testHost(driver: HostDriver) {
+export function testHost(driver: HostDriver, { observeRemotes, preloadRemoteComponent }: Exports) {
   const cleanups: Array<() => Promise<void> | void> = []
 
   async function setup(input: HostInput, given: { hydrates?: boolean; gate?: Promise<void>; failure?: Error; options?: LoadOptions } = {}) {
@@ -99,6 +102,32 @@ export function testHost(driver: HostDriver) {
       expect(host.container.querySelector('i')).toBeNull()
       expect(host.element().textContent).toBe('{"n":1}')
       expect(host.container.querySelector('button')).toBeNull()
+    })
+
+    it('mounts what was preloaded without another request for the manifest', async () => {
+      const remote = createRemote()
+      const request = vi.fn(fetch)
+      vi.stubGlobal('fetch', request)
+      const options = { importModule: remote.importModule }
+      await preloadRemoteComponent(remote.reference, options)
+      expect(remote.importModule).toHaveBeenCalledOnce()
+      const container = document.createElement('main')
+      document.body.append(container)
+      const host = await driver.render(container, remote.reference, options, { all: { n: 1 } })
+      cleanups.push(() => host.unmount(), () => container.remove())
+      await vi.waitFor(() => expect(remote.contexts).toHaveLength(1))
+      expect(request).toHaveBeenCalledOnce()
+    })
+
+    it('reports its mounts and failures', async () => {
+      const listener = vi.fn()
+      cleanups.push(observeRemotes(listener))
+      const host = await setup({ all: { n: 1 } })
+      await host.ready()
+      expect(listener).toHaveBeenCalledExactlyOnceWith({ reference: host.reference, durationMs: expect.any(Number), mounted: true })
+      host.contexts[0]!.onError(new Error('late'))
+      await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2))
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ reference: host.reference, mounted: true, error: expect.objectContaining({ code: 'REMOTE_FAILED' }) }))
     })
 
     it('works without a fallback', async () => {

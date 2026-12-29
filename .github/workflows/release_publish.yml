@@ -57,8 +57,9 @@ jobs:
       - run: pnpm test
 
       # Before the tag: a failed run can be repeated, and versions already published are skipped.
+      # GitHub Packages takes only names with the owner's scope, so `mfecp` is on npmjs.com alone.
       - name: Publish to GitHub Packages
-        run: pnpm -r --filter "./packages/*" publish --no-git-checks
+        run: pnpm -r --filter "@lordpluha/mfecp-*" publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
 

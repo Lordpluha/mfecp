@@ -14,6 +14,8 @@ export default defineConfig({
       exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts' },
       server: '/api/mfecp',
       origin: 'http://localhost:4251',
+      // The public demo serves this remote from a folder.
+      base: process.env.PUBLIC_BASE,
     }),
   ],
   build: { outDir: 'public/mfecp' },

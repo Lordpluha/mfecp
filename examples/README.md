@@ -9,6 +9,8 @@ pnpm examples:csr   # hosts that render in the browser
 pnpm examples:ssr   # hosts that render on the server
 ```
 
+The client-side hosts and all remotes are also [online](https://lordpluha.github.io/mfecp/), as static files.
+
 ## Rendering modes
 
 | Host / Remote | With a render endpoint | Without one |

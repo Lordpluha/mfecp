@@ -1,5 +1,13 @@
 # @lordpluha/mfecp-cli
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [dad519a]
+- Updated dependencies [a87367f]
+  - @lordpluha/mfecp-core@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes

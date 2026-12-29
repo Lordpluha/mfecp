@@ -8,6 +8,8 @@ const mfecp = {
   exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts' },
   server: '/api/mfecp',
   origin: 'http://localhost:4281',
+  // The public demo serves this remote from a folder.
+  base: process.env.PUBLIC_BASE,
 }
 
 // Leaves the files in `public/` alone.
@@ -39,6 +41,6 @@ export default [
   // The remote's own page.
   { ...common(false), entry: './src/main.ts', output: { path: `${import.meta.dirname}/dist`, assetModuleFilename: 'app/[name][ext]', filename: 'app/main.js' }, plugins: plugins('app/[name].css') },
   // The components for hosts, and what renders them on the server.
-  { ...common(false), output: { path: `${import.meta.dirname}/dist/mfecp` }, plugins: [...plugins(FILES), new MfecpPlugin(mfecp)] },
+  { name: 'components', ...common(false), output: { path: `${import.meta.dirname}/dist/mfecp` }, plugins: [...plugins(FILES), new MfecpPlugin(mfecp)] },
   { ...common(true), target: 'node', output: { path: `${import.meta.dirname}/dist-server` }, plugins: [...plugins(FILES), new MfecpPlugin(mfecp)] },
 ]

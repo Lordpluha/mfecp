@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSession, type MountContext, PROTOCOL_VERSION, type RemoteComponent } from '../src/index.js'
+import { createSession, type MountContext, observeRemotes, PROTOCOL_VERSION, type RemoteComponent } from '../src/index.js'
 
 interface C {
   props: { n: number }
   events: { ping: number }
 }
 
-function setup(over: { mountGate?: Promise<void>; loadGate?: Promise<void>; timeoutMs?: number } = {}) {
+const reference = { manifest: 'https://remote.test/manifest.json', name: 'X' }
+
+function setup(over: { mountGate?: Promise<void>; loadGate?: Promise<void>; timeoutMs?: number; named?: boolean } = {}) {
   const update = vi.fn()
   const unmount = vi.fn()
   const onEvent = vi.fn()
@@ -24,6 +26,7 @@ function setup(over: { mountGate?: Promise<void>; loadGate?: Promise<void>; time
   }
   const session = createSession<C>({
     target: {} as HTMLElement,
+    ...(over.named !== false && { reference }),
     props: { n: 1 },
     load: async () => {
       await over.loadGate
@@ -202,5 +205,78 @@ describe('createSession', () => {
     })
     await flush()
     expect(onError).not.toHaveBeenCalled()
+  })
+})
+
+describe('observeRemotes', () => {
+  const stops: Array<() => void> = []
+  const observe = (listener = vi.fn()) => {
+    const stop = observeRemotes(listener)
+    stops.push(stop)
+    return { listener, stop }
+  }
+  afterEach(() => {
+    for (const stop of stops.splice(0)) stop()
+    vi.restoreAllMocks()
+  })
+
+  it('measures from the start of the mount to its end', async () => {
+    vi.useFakeTimers()
+    const { listener } = observe()
+    const loadGate = gate()
+    const s = setup({ loadGate: loadGate.promise })
+    await vi.advanceTimersByTimeAsync(250)
+    expect(listener).not.toHaveBeenCalled()
+    loadGate.resolve()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(listener).toHaveBeenCalledExactlyOnceWith({ reference, durationMs: 250, mounted: true })
+    expect(listener.mock.calls[0]![0]).not.toHaveProperty('error')
+    s.session.dispose()
+    expect(listener).toHaveBeenCalledOnce()
+  })
+
+  it('tells a failure before the mount from one after it', async () => {
+    vi.useFakeTimers()
+    const { listener } = observe()
+    const before = setup({ loadGate: new Promise(() => {}), timeoutMs: 100 })
+    await vi.advanceTimersByTimeAsync(100)
+    expect(listener).toHaveBeenLastCalledWith({ reference, durationMs: 100, mounted: false, error: before.onError.mock.calls[0]![0] })
+    const after = setup()
+    await vi.advanceTimersByTimeAsync(40)
+    after.contexts[0]!.onError(new Error('late'))
+    expect(listener).toHaveBeenLastCalledWith({ reference, durationMs: 40, mounted: true, error: after.onError.mock.calls[0]![0] })
+    expect(listener).toHaveBeenCalledTimes(3)
+  })
+
+  it('reports neither abandoned mounts nor sessions without a reference', async () => {
+    const { listener } = observe()
+    setup().session.dispose()
+    const unnamed = setup({ named: false })
+    await flush()
+    expect(unnamed.onReady).toHaveBeenCalledOnce()
+    expect(listener).not.toHaveBeenCalled()
+  })
+
+  it('stops each observer on its own', async () => {
+    const { listener, stop } = observe()
+    observe(listener)
+    stop()
+    stop()
+    setup()
+    await flush()
+    expect(listener).toHaveBeenCalledOnce()
+  })
+
+  it('survives an observer that throws', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const broken = new Error('no network')
+    observe(vi.fn(() => { throw broken }))
+    const { listener } = observe()
+    const s = setup()
+    await flush()
+    expect(s.onReady).toHaveBeenCalledOnce()
+    expect(s.onError).not.toHaveBeenCalled()
+    expect(listener).toHaveBeenCalledOnce()
+    expect(log).toHaveBeenCalledExactlyOnceWith(broken)
   })
 })

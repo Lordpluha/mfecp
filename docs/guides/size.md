@@ -36,6 +36,16 @@ Almost everything a visitor downloads is the remote's own copy of its framework.
 6. **Server rendering:** a rendered component is in the page twice, as HTML and as data for hydration. For the
    review card that is 3.8 KB, or 0.6 KB compressed. Use it for what is visible first.
 
+7. **Load before the click.** Size matters less if the download starts earlier:
+
+   ```tsx
+   import { createRemoteComponent, preloadRemoteComponent } from '@lordpluha/mfecp-react/host'
+   const reference = { manifest, name: 'Support' }
+   const Support = createRemoteComponent<SupportContract>(reference)
+
+   <button onPointerEnter={() => preloadRemoteComponent(reference)} onClick={open}>Help</button>
+   ```
+
 ## Not solved: sharing a framework between remotes
 
 Two React remotes load React twice, about 59 KB each. Sharing would tie their versions together, which is what

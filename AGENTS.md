@@ -30,9 +30,12 @@ one at a time. If a port is taken, find out whose server it is; never kill a pro
 - `packages/vite`: build and dev server plugin for remotes.
 - `packages/webpack`: build plugin for remotes, for webpack and Rspack.
 - `packages/cli`: describes contracts as types, `mfecp pull` and `mfecp check`. Runs on Node with its own TypeScript.
+- `packages/mfecp`: only runs the CLI. Holds the name on npmjs.com, so that `npx mfecp` cannot fetch a stranger's package.
 - `testing`: the unit tests that all adapters share, for hosts, remotes and server rendering.
 - `examples/hosts/*` and `examples/remotes/*`: every host shows every remote, in CSR, SSR, SSG and ISR. Tests in
   `examples/e2e`. See `examples/README.md`.
+- `site`: the public page, https://lordpluha.github.io/mfecp/, with the client-side hosts and the remotes as static files.
+  `pnpm build:site`, then `pnpm --filter @poc/site test`. Pushes to `develop` deploy it.
 - `spec/draft-0.md`, `docs/adr/`, `docs/guides/`.
 
 ## Rules

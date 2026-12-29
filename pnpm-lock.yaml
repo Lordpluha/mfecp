@@ -960,6 +960,12 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/mfecp:
+    dependencies:
+      '@lordpluha/mfecp-cli':
+        specifier: workspace:^
+        version: link:../cli
+
   packages/react:
     dependencies:
       '@lordpluha/mfecp-core':
@@ -1141,6 +1147,34 @@ importers:
       webpack:
         specifier: ^5.114.4
         version: 5.114.4(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@9.9.0(postcss@8.5.35))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(webpack-cli@8.0.0)
+
+  site:
+    dependencies:
+      '@fontsource-variable/archivo':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@lordpluha/mfecp-core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@poc/contract':
+        specifier: workspace:*
+        version: link:../examples/contract
+    devDependencies:
+      '@lordpluha/mfecp-cli':
+        specifier: workspace:*
+        version: link:../packages/cli
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
   testing:
     devDependencies:
@@ -1963,6 +1997,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/archivo@6.0.1':
+    resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
 
   '@harperfast/extended-iterable@1.0.7':
     resolution: {integrity: sha512-e2q9txmNwrRWx1Ftatl5HJrayT/EmMISTHVN2kYnNjvc3Yg8ckl+bW5Y5gKTUGTmL6lzVQ2z/jKwXB0E2ZYNnw==}
@@ -8692,6 +8729,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/archivo@6.0.1': {}
 
   '@harperfast/extended-iterable@1.0.7':
     optional: true

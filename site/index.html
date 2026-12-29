@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MFECP: deploy components without breaking the pages that use them</title>
+    <meta name="description" content="An open contract for independently deployed frontend components. A check compares each new build with what is live, across React, Vue, Svelte and Angular." />
+    <meta property="og:title" content="MFECP: deploy components without breaking the pages that use them" />
+    <meta property="og:description" content="An open contract for independently deployed frontend components, and a check that stops breaking changes before the deployment." />
+    <meta property="og:url" content="https://lordpluha.github.io/mfecp/" />
+    <link rel="icon" href="/favicon.svg" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#start">Skip to getting started</a>
+
+    <header class="split hero">
+      <div class="host">
+        <nav class="nav" aria-label="Project">
+          <strong class="wordmark">MFECP</strong>
+          <a href="https://github.com/Lordpluha/mfecp/blob/develop/docs/getting-started.md">Docs</a>
+          <a href="https://github.com/Lordpluha/mfecp/blob/develop/spec/draft-0.md">Protocol</a>
+          <a href="https://github.com/Lordpluha/mfecp">GitHub</a>
+        </nav>
+        <h1 class="title">Deploy a component without breaking the pages that use it</h1>
+        <p class="lead">MFECP is a contract between a page and the components that other teams deploy into it.</p>
+        <p class="lead">A check in your pipeline compares each new build with what is live, across React, Vue, Svelte and Angular.</p>
+        <p class="actions">
+          <a class="button" href="https://github.com/Lordpluha/mfecp/blob/develop/docs/getting-started.md">Build a first remote and host</a>
+          <a href="https://github.com/Lordpluha/mfecp/blob/develop/docs/guides/contracts.md">Which changes are compatible</a>
+        </p>
+      </div>
+
+      <div class="remote">
+        <fieldset class="picker">
+          <legend class="party">Your team changes the review card. Can it go live?</legend>
+          <div class="choices" id="changes"></div>
+        </fieldset>
+        <pre class="contract" id="contract" tabindex="0" aria-label="Contract of the card after the change"></pre>
+        <div class="verdict" id="verdict" role="status">
+          <p class="party" id="verdict-title"></p>
+          <pre class="report" id="report"></pre>
+        </div>
+        <p class="hint">Answers of the real <code>npx mfecp check</code>.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="split live" aria-labelledby="live-title">
+        <div class="host">
+          <h2 class="heading" id="live-title">Any framework. One contract.</h2>
+          <form class="form" id="host-form">
+            <h3 class="party">This page is the host</h3>
+            <p class="hint">It uses no framework. It sends the card its props and listens for events.</p>
+            <label class="field">
+              <span>product</span>
+              <input class="input" name="product" value="Turntable" autocomplete="off" maxlength="40" />
+            </label>
+            <label class="field">
+              <span>note</span>
+              <input class="input" name="note" value="Sale" autocomplete="off" maxlength="40" />
+            </label>
+            <div class="field">
+              <span>onRate</span>
+              <output class="received" id="received">Rate the card to send an event</output>
+            </div>
+          </form>
+        </div>
+
+        <div class="remote">
+          <fieldset class="picker">
+            <legend class="party">The card is a remote. Who built it?</legend>
+            <div class="choices" id="choices"></div>
+          </fieldset>
+          <div class="stage">
+            <div id="card"></div>
+            <div class="failure" id="failure" role="alert" hidden>
+              <p><code id="failure-code"></code></p>
+              <p>The card is gone. The page around it still works.</p>
+              <button class="button" type="button" id="retry">Load it again</button>
+            </div>
+          </div>
+          <button class="link" type="button" id="crash">Make the card crash</button>
+        </div>
+      </section>
+
+      <section class="steps">
+        <h2 class="heading">How a page gets its component</h2>
+        <ol class="sequence">
+          <li><strong>The remote publishes.</strong> A JSON manifest, one browser module per component, and the types of each contract.</li>
+          <li><strong>The host reads the manifest.</strong> It checks the protocol and the contract number first.</li>
+          <li><strong>The browser imports the module.</strong> A native <code>import()</code>, so the host needs no bundler plugin.</li>
+          <li><strong>The component mounts its own root.</strong> Props go in, events come out, and its errors stay inside.</li>
+        </ol>
+      </section>
+
+      <section class="pairs">
+        <div class="pairs-head">
+          <h2 class="heading">Try every pair</h2>
+          <p>Four hosts and eight remotes, each built on its own. The frame shows the host's real page.</p>
+          <div class="selects">
+            <div><label for="pair-host">Host</label><select class="select" id="pair-host"></select></div>
+            <div><label for="pair-remote">Remote</label><select class="select" id="pair-remote"></select></div>
+            <a id="pair-link" href="hosts/react/?remote=vue">Open this page on its own</a>
+          </div>
+        </div>
+        <iframe class="frame" id="pair-frame" title="Example host page" loading="lazy" src="hosts/react/?remote=vue"></iframe>
+        <p class="pairs-note">
+          In this demo all of them are folders of one static site. Next.js, TanStack Start, SvelteKit, Nuxt and Angular SSR
+          hosts need a server, so they run
+          <a href="https://github.com/Lordpluha/mfecp/tree/develop/examples">from the repository</a>.
+        </p>
+      </section>
+
+      <section class="fit">
+        <div>
+          <h2 class="heading">Use it when</h2>
+          <ul>
+            <li>Different teams deploy parts of one page, on different schedules.</li>
+            <li>You move from one framework to another step by step.</li>
+            <li>You embed widgets into sites that you do not control.</li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="heading">Skip it when</h2>
+          <ul>
+            <li>One team releases everything together. A normal package is simpler.</li>
+            <li>Everybody shares one framework and its context at runtime. Look at Module Federation first.</li>
+            <li>You do not trust the code. Use an iframe: this is not a sandbox.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="start" id="start" tabindex="-1">
+        <h2 class="heading">Start with one component</h2>
+        <p>Adapters for React, Vue, Svelte and Angular. Build plugins for Vite, webpack and Rspack.</p>
+        <p>This is a proof of concept, version 0.x: every API may change.</p>
+        <p class="actions">
+          <a class="button" href="https://github.com/Lordpluha/mfecp/blob/develop/docs/getting-started.md">Build a first remote and host</a>
+          <a href="https://github.com/Lordpluha/mfecp">Read the source</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">Apache 2.0, by <a href="https://lordpluha.github.io/">Vladyslav Tesliuk</a></footer>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 import { type HostInput, testHost } from '@poc/testing'
 import { flushSync, mount, unmount } from 'svelte'
-import { createRemoteComponent } from '../src/host.js'
+import { createRemoteComponent, observeRemotes, preloadRemoteComponent } from '../src/host.js'
 import Host from './Host.svelte'
 
 testHost({
@@ -17,4 +17,4 @@ testHost({
       unmount: () => unmount(host),
     }
   },
-})
+}, { observeRemotes, preloadRemoteComponent })
