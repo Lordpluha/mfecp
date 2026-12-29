@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { check, describeExposed, pull } from '../src/index.js'
 import { toTypeName } from '../src/print.js'
 
@@ -132,6 +132,12 @@ export default expose<{ props: { a: A.Item; b: B.Item }; events: {} }>()`,
   it('refuses a module that exposes nothing', () => {
     expect(() => describeExposed(join(fixtures, 'expose.ts'))).toThrow('is not the result of an expose function')
   })
+
+  it('refuses a default export that is a plain value', async () => {
+    const file = join(work, `value-${++id}.ts`)
+    await writeFile(file, 'export default 1')
+    expect(() => describeExposed(file)).toThrow('is not the result of an expose function')
+  })
 })
 
 describe('pull', () => {
@@ -199,7 +205,30 @@ describe('pull', () => {
     const { port } = server.address() as AddressInfo
     await new Promise((resolve) => server.close(resolve))
     const url = `http://localhost:${port}/manifest.json`
-    await expect(pull(url)).rejects.toThrow(`cannot read ${url}: ECONNREFUSED`)
+    const error = await pull(url).catch((reason: Error) => reason)
+    expect(error).toMatchObject({
+      message: `cannot read ${url}: ECONNREFUSED at ${url}`,
+      // The original error stays reachable for whoever has to find the reason.
+      cause: { message: `ECONNREFUSED at ${url}`, cause: { cause: { code: 'ECONNREFUSED' } } },
+    })
+  })
+
+  it('gives up on a server that does not answer', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(new Error('too slow')))
+    try {
+      await expect(pull('http://localhost:1/manifest.json')).rejects.toThrow('too slow at http://localhost:1/manifest.json')
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('takes a path for a path, whatever its folders are called', async () => {
+    const directory = join(work, 'https:', 'build')
+    await mkdir(directory, { recursive: true })
+    const manifest = join(directory, 'manifest.json')
+    await writeFile(manifest, JSON.stringify({ protocol: '0.1', name: 'r', version: '1', components: { Plain: { entry: './a.js', css: [] } } }))
+    await expect(pull(manifest)).resolves.toMatchObject({ untyped: ['Plain'] })
   })
 })
 
@@ -215,6 +244,8 @@ describe('check', () => {
     ['an event that sends less often null', base.replace('stars: number', 'stars: 1 | 2'), []],
     ['a new required prop', base.replace('a: string', 'a: string; z: string'), ['props.z is now required']],
     ['a prop that became required', base.replace('b?:', 'b:'), ['props.b is now required']],
+    ['a prop that became required and changed', base.replace('b?: number', 'b: string'), ['props.b is now required', 'props.b changed from number to string']],
+    ['a prop that accepts nothing but null', base.replace('a: string', 'a: null'), ['props.a changed from string to null']],
     ['a renamed optional prop', base.replace('b?:', 'bb?:'), ['props.b was removed']],
     ['a removed nested prop', base.replace('{ d: "x" | "y" }', '{}'), ['props.c.d was removed']],
     ['a removed prop of a nullable object', base.replace('b?: number', 'b?: number; n?: { q?: 1 } | null').replace('q?: 1', ''), []],
@@ -261,6 +292,10 @@ describe('check', () => {
 export const other = 1
 export const EmptyReference = {}
 export const NamedReference = { name: 'Named' as const, contract: 1 }
+export const NamelessReference = CardReference as { name: string; contract: 1; types?: CardContract }
+export const NumberlessReference = CardReference as { name: 'Numberless'; contract: number; types?: CardContract }
+export const ContractlessReference = CardReference as { name: 'Contractless'; types?: CardContract }
+export const TypelessReference = CardReference as { name: 'Typeless'; contract: 1 }
 export const Copy = CardReference as { name: 'Copy'; contract: 1; types?: CardContract }`)
     await expect(check(file, manifest)).resolves.toEqual([])
   })

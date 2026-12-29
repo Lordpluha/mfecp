@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { describeExposed } from '../src/index.js'
@@ -41,6 +42,17 @@ describe('options of the project', () => {
     expect(describeExposed(join(work, 'src/card.ts'))).toContain('id: number')
   })
 
+  it('have defaults for a file outside of any project', async () => {
+    const outside = await mkdtemp(join(tmpdir(), 'mfecp-cli-'))
+    try {
+      const file = join(outside, 'card.ts')
+      await writeFile(file, remote('a?: string').replace(/^import .*/, 'interface RemoteComponent<C> { contract: C }'))
+      expect(describeExposed(file)).toContain('a?: string')
+    } finally {
+      await rm(outside, { recursive: true })
+    }
+  })
+
   it('are always strict', async () => {
     await write({ 'card.ts': remote('a?: string; b: string | null'), 'tsconfig.json': { compilerOptions: { strict: false } } })
     const source = describeExposed(join(work, 'card.ts'))
@@ -59,6 +71,11 @@ describe('describeExposed', () => {
     expect(source).toMatch(/ d: \[string, \(?number\)?\?\]\n/)
     expect(source).toMatch(/\[key: string\]: boolean\n/)
     expect(source).toMatch(/ f: \((string \| boolean|boolean \| string)\)\[\]\n/)
+  })
+
+  it('refuses a built-in object that the project has extended', async () => {
+    await write({ 'card.ts': `${remote('at: Date')}declare global { interface Date { week: number } }` })
+    expect(() => describeExposed(join(work, 'card.ts'))).toThrow('"Date" is an object with behaviour')
   })
 
   it('names the place of a type that cannot cross the boundary', async () => {
