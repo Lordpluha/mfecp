@@ -8,6 +8,12 @@ import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { check, describeExposed, pull } from '../src/index.js'
 import { toTypeName } from '../src/print.js'
+import { createProgram } from '../src/program.js'
+
+vi.mock('../src/program.js', async (load) => {
+  const program = await load<typeof import('../src/program.js')>()
+  return { ...program, createProgram: vi.fn(program.createProgram) }
+})
 
 const run = promisify(execFile)
 const fixtures = join(import.meta.dirname, 'fixtures')
@@ -220,6 +226,33 @@ describe('pull', () => {
       expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000)
     } finally {
       timeout.mockRestore()
+    }
+  })
+
+  it('compiles nothing while a request is open, in `check` neither', async () => {
+    const item = (types: string) => ({ entry: './a.js', css: [], types })
+    const manifest = { protocol: '0.1', name: 'r', version: '1', components: { A: item('./fast.d.ts'), B: item('./slow.d.ts') } }
+    let open = 0
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const { host, pathname } = new URL(String(input))
+      open++
+      await new Promise((resolve) => setTimeout(resolve, pathname === '/slow.d.ts' ? 50 : host === 'b.example' ? 20 : 0))
+      open--
+      return new Response(pathname.endsWith('.ts') ? contract('a: string') : JSON.stringify(manifest))
+    })
+    const busy: number[] = []
+    const compile = vi.mocked(createProgram)
+    const real = compile.getMockImplementation()!
+    compile.mockImplementation((...args) => {
+      busy.push(open)
+      return real(...args)
+    })
+    try {
+      await expect(check('https://a.example/m.json', 'https://b.example/m.json')).resolves.toEqual([])
+      expect(busy).toEqual([0, 0, 0, 0, 0])
+    } finally {
+      fetch.mockRestore()
+      compile.mockImplementation(real)
     }
   })
 
