@@ -20,7 +20,7 @@ Almost everything a visitor downloads is the remote's own copy of its framework.
 
 - **The framework gets a file of its own**, `framework-<hash>.js`. A release that only changes components keeps
   its hash, so browsers keep their copy. Set `build.rolldownOptions.output.codeSplitting` to replace this.
-- **Hydration code is left out** if the remote has no `server` option. That saves 2 KB in Vue; in React it is
+- **Hydration code is left out** if the remote has no `server` option. That saves 2 KB in Vue and 13 KB in Angular; in React it is
   part of `react-dom` and cannot be removed.
 - **Components of one remote share their framework.** Only different remotes load it twice.
 

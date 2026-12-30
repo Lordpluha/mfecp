@@ -6,15 +6,16 @@ import {
   ErrorHandler,
   provideZonelessChangeDetection,
   reflectComponentType,
+  TransferState,
   type Type,
 } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
 import { BEFORE_APP_SERIALIZED, provideServerRendering, renderApplication } from '@angular/platform-server'
+import { provideHydration, STATE } from './hydration.js'
 import type { ExposeOptions } from './remote.js'
 
 /**
  * Server build of `exposeAngular`, chosen by the package's export conditions.
- * Angular hydrates only what it bootstrapped itself, so the browser replaces this HTML.
  */
 export function exposeAngular<C extends Contract>(
   component: Type<unknown>,
@@ -22,7 +23,7 @@ export function exposeAngular<C extends Contract>(
 ): ServerComponent<C> {
   return {
     protocol: PROTOCOL_VERSION,
-    meta: { name, events: Object.keys(events) as Array<keyof C['events'] & string> },
+    meta: { name, events: Object.keys(events) as Array<keyof C['events'] & string>, hydrates: true },
     async render(props) {
       let failure: { error: unknown } | undefined
       let html = ''
@@ -32,6 +33,7 @@ export function exposeAngular<C extends Contract>(
             {
               providers: [
                 provideServerRendering(),
+                provideHydration(),
                 provideZonelessChangeDetection(),
                 { provide: APP_ID, useValue: `mfecp-${name}` },
                 { provide: ErrorHandler, useValue: { handleError: (error: unknown) => (failure ??= { error }) } },
@@ -41,12 +43,14 @@ export function exposeAngular<C extends Contract>(
                   // body, without the scripts that would start an Angular application.
                   provide: BEFORE_APP_SERIALIZED,
                   multi: true,
-                  useFactory: (document: Document) => () => {
+                  useFactory: (document: Document, state: TransferState) => () => {
                     for (const script of Array.from(document.body.querySelectorAll('script'))) script.remove()
                     const styles = Array.from(document.head.querySelectorAll('style'), (style) => style.outerHTML)
-                    html = styles.join('') + document.body.innerHTML
+                    const element = document.body.firstElementChild!
+                    element.setAttribute(STATE, state.toJson())
+                    html = styles.join('') + element.outerHTML
                   },
-                  deps: [DOCUMENT],
+                  deps: [DOCUMENT, TransferState],
                 },
               ],
             },

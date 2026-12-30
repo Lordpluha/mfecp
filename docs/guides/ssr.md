@@ -148,15 +148,41 @@ build. If the browser then loads another version, the host replaces the HTML ins
 see the old content for a moment. Keep old stylesheets on the remote, or that content is unstyled, and rebuild
 the host, or use ISR, when a remote changes in a visible way.
 
+## Data of an Angular remote
+
+Data that the component loads with `HttpClient` on the server is part of the HTML, and the browser does not request it
+again. Add the client where the component is exposed:
+
+```ts
+import { provideHttpClient, withFetch } from '@angular/common/http'
+
+export default exposeAngular<QuestionsContract>(Questions, {
+  name: 'Questions',
+  events: { ask: true },
+  providers: [provideHttpClient(withFetch())],
+})
+```
+
+- Use absolute URLs, such as `publicUrl('data/questions.json')`. The browser runs the component on the page of the host.
+- Angular decides which responses it keeps. It leaves out those with `Cache-Control: no-cache`, `no-store` or `private`,
+  those that set cookies, and requests with credentials. The browser requests them again.
+- Everything in `TransferState` is readable in the page. Keep secrets out of it.
+- After the first render `HttpClient` asks the API again.
+
+Complete code: [`questions.ts`](../../examples/remotes/angular/src/mfecp/questions.ts). Angular's router, its i18n, `@defer`
+with hydration triggers and component libraries have not been tested with hydration.
+
 ## What to expect
 
-- **Angular remotes are replaced, not hydrated.** Angular hydrates only what it bootstrapped itself. The
-  server's HTML stays visible until the browser version is ready, then they are swapped.
+- **An Angular remote that cannot be hydrated is rendered anew**, for example because comments were removed from the HTML
+  on its way. The console has a warning with the reason.
 - **An Angular host** inserts the HTML again when it starts in the browser. It looks the same, but the
   elements are new ones.
 - **Clicks before hydration are lost.** They are not replayed.
 - **In development, the first render can time out** on a slow machine, because Vite compiles on demand. The page then
   uses the fallback, and a reload helps. Raise `timeoutMs` in development if it happens often.
+- **In development, the first load after adding a dependency to a remote can fail once.** Vite bundles its dependencies
+  again while the page is loading, and two copies of the framework meet. Reload the page.
 - **In development, styles arrive late.** Vite delivers CSS through JavaScript, so the first paint is unstyled.
   In production the stylesheets are part of the HTML.
 - **The remote's output must match between server and browser**, as in any SSR app: no dates or random values

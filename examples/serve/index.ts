@@ -18,6 +18,10 @@ const server = resolve('dist-server', bundle!)
 const load = async () => (await import(`${pathToFileURL(server).href}?v=${(await stat(server)).mtimeMs}`)).handler
 let handler = await load()
 
+/** Names in /assets/ contain a hash, and data may be a minute old. Everything else can change in place. */
+const cacheControl = (path: string) =>
+  path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : path.startsWith('/data/') ? 'public, max-age=60' : 'no-cache'
+
 createServer(async (request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost')
   if (url.pathname.startsWith('/api/mfecp/')) {
@@ -39,8 +43,7 @@ createServer(async (request, response) => {
       'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
       // Public files without cookies: any page may read them. See docs/guides/cors.md.
       'access-control-allow-origin': '*',
-      // Names in /assets/ contain a hash, everything else can change in place.
-      'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'cache-control': cacheControl(path),
     })
     response.end(content)
   } catch {

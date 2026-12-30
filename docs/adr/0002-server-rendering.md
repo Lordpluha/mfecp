@@ -32,7 +32,9 @@ should be able to send a remote's content in the first response, whatever framew
 - One more request between servers for each component. The timeout is 2 seconds by default.
 - A remote with server rendering needs a server, not only static hosting, and must know its public origin.
 - Props appear in the remote's server, so they follow its rules for logs and personal data.
-- Angular remotes are not hydrated, because Angular hydrates only its own bootstrapped documents.
+- Angular remotes were not hydrated until 0.7, because Angular only supports whole documents that it bootstrapped. The
+  adapter now carries Angular's `TransferState` in an attribute instead of a script. It also imitates one internal
+  detail, the comment `nghm` in the body. If a new Angular looks for something else, the component is rendered anew.
 
 ## Evidence
 

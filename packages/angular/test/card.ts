@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { Component, EventEmitter, Input, Output, VERSION } from '@angular/core'
 
 // Decorators as calls: they need neither the Angular compiler nor a transform.
 export class Card {
@@ -20,3 +20,9 @@ Component({
   template: '<button (click)="click()">{{ shown }}</button>',
   styles: 'button { color: red }',
 })(Card)
+
+/** What the server build renders for `{ text: 'a' }`. The browser build has to take it over. */
+export const SERVER_HTML =
+  '<style ng-app-id="mfecp-Card">button[_ngcontent-mfecp-Card-c2225533501] { color: red }</style>' +
+  `<test-card ng-version="${VERSION.full}" _nghost-mfecp-card-c2225533501="" ngh="0" data-mfecp-state="{&quot;__nghData__&quot;:[{}]}">` +
+  '<button _ngcontent-mfecp-card-c2225533501="">a</button></test-card>'

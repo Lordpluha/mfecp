@@ -42,6 +42,12 @@ export const reviewCard = (remote: string) => ({
 
 export const initialProps: ReviewCardContract['props'] = { product: 'Turntable', note: 'Sale' }
 
+/** A component that loads its data on the server. Only the Angular remote has it. */
+export interface QuestionsContract {
+  props: { heading: string }
+  events: { ask: { text: string } }
+}
+
 /** A component with an API, a session, languages and a theme. See docs/guides/environment.md. */
 export interface SupportFormContract {
   props: {

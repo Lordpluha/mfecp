@@ -1,12 +1,12 @@
 import '@angular/compiler'
 import { CARD, type CardContract, testServer } from '@poc/testing'
-import { Component, inject, InjectionToken, makeStateKey, TransferState } from '@angular/core'
+import { Component, ElementRef, inject, InjectionToken, makeStateKey, TransferState } from '@angular/core'
 import { describe, expect, it, vi } from 'vitest'
 import { exposeAngular } from '../dist/remote.server.js'
-import { Card } from './card.js'
+import { Card, SERVER_HTML } from './card.js'
 
 const card = exposeAngular<CardContract>(Card, CARD)
-testServer(card, { ids: false })
+testServer(card, { ids: false, serverHtml: SERVER_HTML })
 
 describe('Angular server', () => {
   it('keeps markup that looks like a script inside of values', async () => {
@@ -24,6 +24,19 @@ describe('Angular server', () => {
     expect(html).not.toMatch(/<script|<body|<head/)
   })
 
+  it('removes scripts that a component has added', async () => {
+    class Scripted {
+      constructor() {
+        const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+        element.appendChild(element.ownerDocument.createElement('script'))
+      }
+    }
+    Component({ selector: 'test-scripted', template: '<p>a</p>' })(Scripted)
+    const html = await exposeAngular<CardContract>(Scripted, CARD).render({ text: '' }, { id: 'a' })
+    expect(html).toContain('<p>a</p>')
+    expect(html).not.toContain('<script')
+  })
+
   it('ignores unknown props, uses providers and falls back to a `div`', async () => {
     const TEXT = new InjectionToken<string>('text')
     class Provided {
@@ -39,15 +52,16 @@ describe('Angular server', () => {
     log.mockRestore()
   })
 
-  it('leaves out the transferred state, but sends every stylesheet', async () => {
+  it('sends the transferred state without a script, and every stylesheet', async () => {
     class Stateful {
       constructor() {
-        inject(TransferState).set(makeStateKey<string>('secret'), 'state')
+        inject(TransferState).set(makeStateKey<string>('reviews'), '"</p><script>')
       }
     }
     Component({ selector: 'test-stateful', template: '<p>a</p>', styles: ['p { color: red }', 'p { margin: 0 }'] })(Stateful)
     const html = await exposeAngular<CardContract>(Stateful, CARD).render({ text: '' }, { id: 'a' })
     expect(html).toMatch(/^<style[^>]*>[^<]*<\/style><style[^>]*>[^<]*<\/style><test-stateful/)
-    expect(html).not.toMatch(/<script|secret/)
+    expect(html).toContain('&quot;reviews&quot;:')
+    expect(html.toLowerCase()).not.toContain('<script')
   })
 })
