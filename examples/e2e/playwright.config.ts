@@ -17,6 +17,8 @@ const servers = (kind: string, ports: Record<string, number>, path: string) =>
 
 export default defineConfig({
   testDir: '.',
+  // Here and not in the command, because a project that others depend on ignores the files of the command.
+  testMatch: process.env.SUITE === 'csr' ? /(csr|support|memory)\.spec\.ts$/ : /(ssr|static)\.spec\.ts$/,
   globalSetup: './warm-up.ts',
   fullyParallel: true,
   workers: 4,
@@ -24,10 +26,15 @@ export default defineConfig({
   expect: { timeout: 8_000 },
   use: { trace: 'retain-on-failure' },
   // Development servers are the same for every browser, so one is enough there.
-  projects: (dev || PREVIOUS ? ['chromium'] : ['chromium', 'firefox', 'webkit']).map((browserName) => ({
-    name: browserName,
-    use: { browserName: browserName as 'chromium' },
-  })),
+  projects: [
+    ...(dev || PREVIOUS ? ['chromium'] : ['chromium', 'firefox', 'webkit']).map((browserName) => ({
+      name: browserName,
+      grepInvert: /@edit/,
+      use: { browserName: browserName as 'chromium' },
+    })),
+    // These tests change source files that the others read, so they wait. For them alone: `--project edit --no-deps`.
+    ...(dev ? [{ name: 'edit', grep: /@edit/, dependencies: ['chromium'], use: { browserName: 'chromium' as const } }] : []),
+  ],
   // All hosts at once are too much for a small machine, hence two suites.
   webServer: [
     ...servers('remote', REMOTES, '/mfecp/manifest.json'),

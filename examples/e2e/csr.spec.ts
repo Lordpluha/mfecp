@@ -132,8 +132,7 @@ const SOURCES: Partial<Record<Remote, string>> = {
   rspack: 'ReviewCard.vue',
 }
 for (const [remote, source] of Object.entries(SOURCES))
-  test(`an edit in the ${remote} remote reaches a host of another framework`, async ({ page }) => {
-    test.skip(!dev, 'development only')
+  test(`an edit in the ${remote} remote reaches a host of another framework`, { tag: '@edit' }, async ({ page }) => {
     const port = remote === 'react' ? CSR_HOSTS.vue : CSR_HOSTS.react
     const file = fileURLToPath(new URL(`../remotes/${remote}/src/mfecp/${source}`, import.meta.url))
     const original = await readFile(file, 'utf8')
@@ -158,7 +157,5 @@ for (const [remote, port] of Object.entries(REMOTES))
     const cli = '../../packages/cli/dist/cli.js'
     // Rejects unless the exit code is 0.
     const check = () => promisify(execFile)('node', [cli, 'check', manifest(REMOTES.react), manifest(port)])
-    // In development, the edits of another test make some remotes write their files again just now.
-    if (dev && RELOADS.includes(remote)) await expect(check).toPass()
     expect((await check()).stdout).toBe('Compatible\n')
   })

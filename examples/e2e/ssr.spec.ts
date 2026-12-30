@@ -104,8 +104,7 @@ test('client navigation unmounts the remote and mounts it again', async ({ page 
   expect(problems).toEqual([])
 })
 
-test('an edit in the TanStack Start remote reaches Next.js and keeps state', async ({ page }) => {
-  test.skip(!dev, 'development only')
+test('an edit in the TanStack Start remote reaches Next.js and keeps state', { tag: '@edit' }, async ({ page }) => {
   const file = fileURLToPath(new URL('../remotes/tanstack/src/mfecp/ReviewCard.tsx', import.meta.url))
   const source = await readFile(file, 'utf8')
   await page.goto(`http://localhost:${HOSTS.next}/?remote=tanstack`)
