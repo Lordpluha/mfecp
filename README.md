@@ -56,7 +56,7 @@ Each cell is covered by browser tests: production builds in Chromium, Firefox an
 | React 19 | yes | yes | yes, hydrated |
 | Vue 3.5 | yes | yes | yes, hydrated |
 | Svelte 5 | yes | yes | yes, hydrated |
-| Angular 22 | yes | yes | yes, replaced in the browser after loading |
+| Angular 22 | yes | yes | yes, hydrated |
 
 Rendering modes mix freely. A remote that is a client-side app can be in the server's HTML of the host, and a
 server-rendered remote works in a client-side host.

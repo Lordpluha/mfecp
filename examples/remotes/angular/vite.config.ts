@@ -13,7 +13,7 @@ export default defineConfig({
     mfecp({
       name: 'reviews-angular',
       version: '0.1.0',
-      exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts' },
+      exposes: { ReviewCard: './src/mfecp/ReviewCard.expose.ts', Questions: './src/mfecp/Questions.expose.ts' },
       server: '/api/mfecp',
       origin: 'http://localhost:4231',
     }),

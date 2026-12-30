@@ -1,5 +1,15 @@
 # @lordpluha/mfecp-angular
 
+## 0.7.0
+
+### Minor Changes
+
+- 823ad1c: Angular remotes take over the HTML of their server instead of replacing it, so focus and typed text stay. What `HttpClient` has loaded on the server is not requested again. If the HTML cannot be hydrated, the component is rendered anew. Remotes with a `server` option grow by 13 KB (gzip), others do not change.
+
+### Patch Changes
+
+- @lordpluha/mfecp-core@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes

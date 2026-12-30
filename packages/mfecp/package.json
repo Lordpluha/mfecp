@@ -1,6 +1,6 @@
 {
   "name": "mfecp",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "The mfecp command: pulls and checks the contracts of MFECP components.",
   "license": "Apache-2.0",
   "repository": {
